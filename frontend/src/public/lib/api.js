@@ -47,6 +47,14 @@ const API_BASE = resolvePublicApiBase();
  */
 export function resolveMediaUrl(url) {
   if (!url) return '';
+  if (typeof url === 'string') {
+    const localUploadMatch = url
+      .trim()
+      .match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/uploads\/.+)$/i);
+    if (localUploadMatch) {
+      return `${BACKEND_ORIGIN}${localUploadMatch[1]}`;
+    }
+  }
   if (
     url.startsWith('http://') ||
     url.startsWith('https://') ||
@@ -84,6 +92,32 @@ async function fetchJson(endpoint, options = {}) {
 
   const result = await response.json();
   return result.data !== undefined ? result.data : result;
+}
+
+export async function fetchPublicJsonWithMeta(endpoint, options = {}) {
+  const url = `${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const response = await fetch(url, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    let errorData = {};
+    try {
+      errorData = await response.json();
+    } catch (e) {
+      errorData = { message: response.statusText };
+    }
+    const err = new Error(errorData.error?.message || errorData.message || 'API request failed');
+    err.status = response.status;
+    err.data = errorData;
+    throw err;
+  }
+
+  return response.json();
 }
 
 // 1. Settings & Branding
@@ -205,4 +239,21 @@ export async function submitContact(data) {
     method: 'POST',
     body: JSON.stringify(data),
   });
+}
+
+// 15. Public Digital Products Showcase
+export async function getProducts(params = {}) {
+  const cleanParams = Object.entries(params).reduce((acc, [key, val]) => {
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      acc[key] = String(val).trim();
+    }
+    return acc;
+  }, {});
+  const query = new URLSearchParams(cleanParams).toString();
+  return fetchPublicJsonWithMeta(`/products${query ? `?${query}` : ''}`);
+}
+
+export async function getProductBySlug(slug) {
+  const cleanSlug = encodeURIComponent(String(slug || '').trim());
+  return fetchPublicJsonWithMeta(`/products/${cleanSlug}`);
 }

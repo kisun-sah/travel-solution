@@ -807,3 +807,297 @@ export async function deleteTechnology(req, res, next) {
     next(error);
   }
 }
+
+// ---------------------------------------------------------------------------
+// 11. PUBLIC PRODUCTS READ-ONLY ENDPOINTS (PUBLISHED & PUBLIC ONLY)
+// ---------------------------------------------------------------------------
+const PUBLIC_PRODUCT_STATUSES = ['published', 'live', 'completed'];
+
+function escapeSearchRegex(value) {
+  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildPublicProductFilter() {
+  return {
+    itemType: 'product',
+    status: { $in: PUBLIC_PRODUCT_STATUSES },
+    $or: [{ internalVisibility: 'public' }, { internalVisibility: { $exists: false } }],
+  };
+}
+
+function resolvePublicMediaUrl(req, rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+
+  // Normalize stale localhost dev upload prefixes saved via local Admin CMS
+  const localUploadMatch = trimmed.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/uploads\/.+)$/i);
+  if (localUploadMatch) {
+    return getFullMediaUrl(req, localUploadMatch[1]);
+  }
+
+  return getFullMediaUrl(req, trimmed);
+}
+
+function computeProductRatingSummary(reviews = []) {
+  const validRatings = Array.isArray(reviews)
+    ? reviews
+        .map((r) => Number(r?.rating))
+        .filter((val) => Number.isFinite(val) && val >= 1 && val <= 5)
+    : [];
+
+  if (validRatings.length === 0) {
+    return { average: 0, count: 0 };
+  }
+
+  const sum = validRatings.reduce((acc, val) => acc + val, 0);
+  return {
+    average: Number((sum / validRatings.length).toFixed(1)),
+    count: validRatings.length,
+  };
+}
+
+function formatPublicProduct(req, item, { includeDetailSections = true } = {}) {
+  if (!item) return null;
+  const doc = item.toObject ? item.toObject() : { ...item };
+
+  const sortedReviews = Array.isArray(doc.reviews)
+    ? [...doc.reviews]
+        .sort((a, b) => {
+          if (Boolean(b?.isFeatured) !== Boolean(a?.isFeatured)) {
+            return b?.isFeatured ? 1 : -1;
+          }
+          return (Number(a?.order) || 0) - (Number(b?.order) || 0);
+        })
+        .map((r) => ({
+          ...r,
+          reviewerPhoto: r.reviewerPhoto ? resolvePublicMediaUrl(req, r.reviewerPhoto) : '',
+        }))
+    : [];
+
+  const ratingSummary = computeProductRatingSummary(sortedReviews);
+
+  const publicDoc = {
+    _id: doc._id,
+    itemType: doc.itemType,
+    title: doc.title,
+    slug: doc.slug,
+    category: doc.category || '',
+    subcategory: doc.subcategory || '',
+    shortDescription: doc.shortDescription || '',
+    featuredImage: resolvePublicMediaUrl(req, doc.featuredImage),
+    status: doc.status,
+    isFeatured: Boolean(doc.isFeatured),
+    order: Number(doc.order) || 0,
+    publishedAt: doc.publishedAt || doc.createdAt,
+    projectLinks: {
+      liveUrl: doc.projectLinks?.liveUrl || '',
+      githubUrl: doc.projectLinks?.githubUrl || '',
+      demoUrl: doc.projectLinks?.demoUrl || '',
+      adminDemoUrl: doc.projectLinks?.adminDemoUrl || '',
+      documentationUrl: doc.projectLinks?.documentationUrl || '',
+      videoUrl: doc.projectLinks?.videoUrl || '',
+      clientWebsiteUrl: doc.projectLinks?.clientWebsiteUrl || '',
+    },
+    technicalDetails: {
+      techStack: Array.isArray(doc.technicalDetails?.techStack) ? doc.technicalDetails.techStack.filter(Boolean) : [],
+      frontendTech: Array.isArray(doc.technicalDetails?.frontendTech) ? doc.technicalDetails.frontendTech.filter(Boolean) : [],
+      backendTech: Array.isArray(doc.technicalDetails?.backendTech) ? doc.technicalDetails.backendTech.filter(Boolean) : [],
+      database: Array.isArray(doc.technicalDetails?.database) ? doc.technicalDetails.database.filter(Boolean) : [],
+      frameworks: Array.isArray(doc.technicalDetails?.frameworks) ? doc.technicalDetails.frameworks.filter(Boolean) : [],
+      thirdPartyIntegrations: Array.isArray(doc.technicalDetails?.thirdPartyIntegrations)
+        ? doc.technicalDetails.thirdPartyIntegrations.filter(Boolean)
+        : [],
+      hostingProvider: doc.technicalDetails?.hostingProvider || '',
+      domainName: doc.technicalDetails?.domainName || '',
+      developmentDuration: doc.technicalDetails?.developmentDuration || '',
+      developmentStatus: doc.technicalDetails?.developmentStatus || '',
+      productType: doc.technicalDetails?.productType || '',
+      productVersion: doc.technicalDetails?.productVersion || '',
+      supportedPlatforms: Array.isArray(doc.technicalDetails?.supportedPlatforms)
+        ? doc.technicalDetails.supportedPlatforms.filter(Boolean)
+        : [],
+      pricingModel: doc.technicalDetails?.pricingModel || '',
+      price: Number(doc.technicalDetails?.price) || 0,
+      currency: doc.technicalDetails?.currency || 'USD',
+      licenseType: doc.technicalDetails?.licenseType || '',
+      productAvailability: doc.technicalDetails?.productAvailability || '',
+      releaseDate: doc.technicalDetails?.releaseDate || null,
+      downloadUrl: doc.technicalDetails?.downloadUrl || '',
+      purchaseUrl: doc.technicalDetails?.purchaseUrl || '',
+    },
+    ratingSummary,
+    seo: {
+      metaTitle: doc.seo?.metaTitle || '',
+      metaDescription: doc.seo?.metaDescription || '',
+      focusKeywords: Array.isArray(doc.seo?.focusKeywords) ? doc.seo.focusKeywords.filter(Boolean) : [],
+      canonicalUrl: doc.seo?.canonicalUrl || '',
+      robotsIndex: doc.seo?.robotsIndex !== false,
+      robotsFollow: doc.seo?.robotsFollow !== false,
+      ogTitle: doc.seo?.ogTitle || '',
+      ogDescription: doc.seo?.ogDescription || '',
+      ogImage: resolvePublicMediaUrl(req, doc.seo?.ogImage || ''),
+      socialImage: resolvePublicMediaUrl(req, doc.seo?.socialImage || ''),
+    },
+  };
+
+  if (includeDetailSections) {
+    publicDoc.fullDescription = doc.fullDescription ? sanitizeRichHtml(doc.fullDescription) : '';
+    publicDoc.gallery = Array.isArray(doc.gallery)
+      ? [...doc.gallery]
+          .filter((g) => g && g.url)
+          .sort((a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0))
+          .map((g) => ({
+            _id: g._id,
+            url: resolvePublicMediaUrl(req, g.url),
+            caption: g.caption || '',
+            altText: g.altText || '',
+            isPrimary: Boolean(g.isPrimary),
+            order: Number(g.order) || 0,
+          }))
+      : [];
+    publicDoc.features = Array.isArray(doc.features)
+      ? [...doc.features]
+          .filter((f) => f && f.title)
+          .sort((a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0))
+      : [];
+    publicDoc.reviews = sortedReviews;
+    publicDoc.faqs = Array.isArray(doc.faqs)
+      ? [...doc.faqs]
+          .filter((f) => f && f.isActive !== false && f.question && f.answer)
+          .sort((a, b) => (Number(a?.order) || 0) - (Number(b?.order) || 0))
+      : [];
+  }
+
+  return publicDoc;
+}
+
+export async function getPublicProducts(req, res, next) {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(48, Math.max(1, parseInt(req.query.limit, 10) || 12));
+    const skip = (page - 1) * limit;
+
+    const baseFilter = buildPublicProductFilter();
+    const filter = { ...baseFilter };
+
+    const conditions = [];
+
+    if (req.query.category && req.query.category !== 'all' && req.query.category !== 'All') {
+      const escapedCat = escapeSearchRegex(req.query.category.trim());
+      conditions.push({ category: { $regex: `^${escapedCat}$`, $options: 'i' } });
+    }
+
+    if (req.query.featured === 'true') {
+      conditions.push({ isFeatured: true });
+    }
+
+    if (req.query.search && req.query.search.trim()) {
+      const searchRegex = { $regex: escapeSearchRegex(req.query.search.trim()), $options: 'i' };
+      conditions.push({
+        $or: [
+          { title: searchRegex },
+          { shortDescription: searchRegex },
+          { category: searchRegex },
+          { subcategory: searchRegex },
+          { 'technicalDetails.productType': searchRegex },
+          { 'technicalDetails.techStack': searchRegex },
+          { 'technicalDetails.frontendTech': searchRegex },
+          { 'technicalDetails.backendTech': searchRegex },
+        ],
+      });
+    }
+
+    if (conditions.length > 0) {
+      filter.$and = conditions;
+    }
+
+    let sort = { isFeatured: -1, order: 1, publishedAt: -1 };
+    if (req.query.sort === 'newest') {
+      sort = { publishedAt: -1, createdAt: -1 };
+    } else if (req.query.sort === 'title') {
+      sort = { title: 1 };
+    }
+
+    const [total, items, distinctCategories] = await Promise.all([
+      PortfolioItem.countDocuments(filter),
+      PortfolioItem.find(filter)
+        .select('-fullDescription -gallery -features -faqs -createdBy -updatedBy -internalVisibility')
+        .sort(sort)
+        .skip(skip)
+        .limit(limit),
+      PortfolioItem.distinct('category', baseFilter),
+    ]);
+
+    const categories = Array.from(
+      new Set(
+        (distinctCategories || [])
+          .filter(Boolean)
+          .map((c) => c.trim())
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+    res.status(200).json({
+      success: true,
+      data: items.map((item) => formatPublicProduct(req, item, { includeDetailSections: false })),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+        categories,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getPublicProductBySlug(req, res, next) {
+  try {
+    const cleanSlug = String(req.params.slug || '').trim().toLowerCase();
+    if (!cleanSlug) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Product not found.' },
+      });
+    }
+
+    const baseFilter = buildPublicProductFilter();
+    const product = await PortfolioItem.findOne({ ...baseFilter, slug: cleanSlug });
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Product not found.' },
+      });
+    }
+
+    // Fetch up to 3 related published products (prefer same category, fallback to other published products)
+    const relatedCandidates = await PortfolioItem.find({
+      ...baseFilter,
+      _id: { $ne: product._id },
+    })
+      .select('-fullDescription -gallery -features -faqs -createdBy -updatedBy -internalVisibility')
+      .sort({ isFeatured: -1, order: 1, publishedAt: -1 })
+      .limit(12);
+
+    const sameCategory = relatedCandidates.filter(
+      (item) => item.category?.toLowerCase() === product.category?.toLowerCase()
+    );
+    const otherCategory = relatedCandidates.filter(
+      (item) => item.category?.toLowerCase() !== product.category?.toLowerCase()
+    );
+    const relatedItems = [...sameCategory, ...otherCategory].slice(0, 3);
+
+    res.status(200).json({
+      success: true,
+      data: formatPublicProduct(req, product, { includeDetailSections: true }),
+      relatedProducts: relatedItems.map((item) =>
+        formatPublicProduct(req, item, { includeDetailSections: false })
+      ),
+    });
+  } catch (error) {
+    next(error);
+  }
+}

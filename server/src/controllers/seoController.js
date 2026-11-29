@@ -1,6 +1,7 @@
 import { Page } from '../models/Page.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Service } from '../models/Service.js';
+import { PortfolioItem } from '../models/PortfolioItem.js';
 import { Redirect } from '../models/Redirect.js';
 import { SiteSettings } from '../models/SiteSettings.js';
 import { SeoAuditLog } from '../models/SeoAuditLog.js';
@@ -528,10 +529,15 @@ export async function generateSitemapXml(req, res, next) {
     const activeRedirects = await Redirect.find({ isActive: true }).select('sourcePath').lean();
     const redirectSources = new Set(activeRedirects.map((r) => r.sourcePath));
 
-    const [pages, blogs, services] = await Promise.all([
+    const [pages, blogs, services, products] = await Promise.all([
       Page.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
       BlogPost.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
       Service.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
+      PortfolioItem.find({
+        itemType: 'product',
+        status: { $in: ['published', 'live', 'completed'] },
+        $or: [{ internalVisibility: 'public' }, { internalVisibility: { $exists: false } }],
+      }).select('slug updatedAt seo'),
     ]);
 
     const urlEntries = new Map(); // loc -> { loc, lastmod, changefreq, priority }
@@ -595,6 +601,24 @@ export async function generateSitemapXml(req, res, next) {
         lastmod: (b.updatedAt || new Date()).toISOString().split('T')[0],
         changefreq: 'weekly',
         priority: '0.7',
+      });
+    });
+
+    // Products (exclude noindex & redirects)
+    products.forEach((prod) => {
+      const path = `/products/${prod.slug}`;
+      if (prod.seo?.robotsIndex === false) return;
+      if (redirectSources.has(path)) return;
+
+      const loc = prod.seo?.canonicalUrl && prod.seo.canonicalUrl.startsWith('http')
+        ? prod.seo.canonicalUrl
+        : `${cleanBaseUrl}${path}`;
+
+      urlEntries.set(loc, {
+        loc,
+        lastmod: (prod.updatedAt || new Date()).toISOString().split('T')[0],
+        changefreq: 'weekly',
+        priority: '0.8',
       });
     });
 

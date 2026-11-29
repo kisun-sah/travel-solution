@@ -551,7 +551,87 @@ test('Master Admin CMS API Integration Suite', async (t) => {
     assert.equal(deleteRes.body.success, true);
   });
 
-  await t.test('22. Logout and verify session invalidation', async () => {
+  await t.test('22. Public Digital Products Security & Filtering (Excludes Draft/Archived/Internal)', async () => {
+    const { PortfolioItem } = await import('../src/models/PortfolioItem.js');
+    const suffix = Date.now();
+    const slugs = {
+      live: `test-pub-product-${suffix}`,
+      draft: `test-draft-product-${suffix}`,
+      archived: `test-archived-product-${suffix}`,
+      internal: `test-internal-product-${suffix}`,
+    };
+
+    const created = await PortfolioItem.insertMany([
+      {
+        itemType: 'product',
+        title: `Public Live Product ${suffix}`,
+        slug: slugs.live,
+        category: 'AI Tools',
+        shortDescription: 'Publicly listed software product',
+        fullDescription: '<p>Detailed HTML description</p>',
+        status: 'live',
+        internalVisibility: 'public',
+        isFeatured: true,
+        faqs: [
+          { question: 'Active FAQ?', answer: 'Yes', isActive: true, order: 1 },
+          { question: 'Hidden FAQ?', answer: 'No', isActive: false, order: 2 },
+        ],
+      },
+      {
+        itemType: 'product',
+        title: `Draft Secret Product ${suffix}`,
+        slug: slugs.draft,
+        category: 'AI Tools',
+        status: 'draft',
+        internalVisibility: 'public',
+      },
+      {
+        itemType: 'product',
+        title: `Archived Old Product ${suffix}`,
+        slug: slugs.archived,
+        category: 'AI Tools',
+        status: 'archived',
+        internalVisibility: 'public',
+      },
+      {
+        itemType: 'product',
+        title: `Internal Product ${suffix}`,
+        slug: slugs.internal,
+        category: 'AI Tools',
+        status: 'live',
+        internalVisibility: 'internal-only',
+      },
+    ]);
+
+    try {
+      const listRes = await request(app).get(`/api/v1/public/products?search=${suffix}`);
+      assert.equal(listRes.status, 200);
+      assert.equal(listRes.body.success, true);
+      assert.equal(listRes.body.data.length, 1);
+      assert.equal(listRes.body.data[0].slug, slugs.live);
+      assert.equal(listRes.body.data[0].internalVisibility, undefined);
+      assert.equal(listRes.body.data[0].fullDescription, undefined);
+
+      const detailRes = await request(app).get(`/api/v1/public/products/${slugs.live}`);
+      assert.equal(detailRes.status, 200);
+      assert.equal(detailRes.body.data.slug, slugs.live);
+      assert.equal(detailRes.body.data.faqs.length, 1);
+      assert.equal(detailRes.body.data.faqs[0].question, 'Active FAQ?');
+
+      const draftRes = await request(app).get(`/api/v1/public/products/${slugs.draft}`);
+      assert.equal(draftRes.status, 404);
+
+      const archivedRes = await request(app).get(`/api/v1/public/products/${slugs.archived}`);
+      assert.equal(archivedRes.status, 404);
+
+      const internalRes = await request(app).get(`/api/v1/public/products/${slugs.internal}`);
+      assert.equal(internalRes.status, 404);
+    } finally {
+      await PortfolioItem.deleteMany({ _id: { $in: created.map((d) => d._id) } });
+    }
+  });
+
+  await t.test('23. Logout and verify session invalidation', async () => {
     const logoutRes = await request(app).post('/api/v1/auth/logout').set('Cookie', authCookie);
     assert.equal(logoutRes.status, 200);
 

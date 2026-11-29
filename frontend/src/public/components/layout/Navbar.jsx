@@ -211,6 +211,7 @@ export default function Navbar() {
                   item.label.toLowerCase().includes('service');
                 const isActive =
                   location.pathname === item.url ||
+                  (item.url === '/products' && location.pathname.startsWith('/products/')) ||
                   (item.url === '/about-us' && location.pathname === '/about') ||
                   (item.url === '/about' && location.pathname === '/about-us');
 

@@ -19,6 +19,7 @@ import {
   getPublicAlbumBySlug,
   getPublicGalleryImages,
 } from '../controllers/galleryController.js';
+import { getPublicProducts, getPublicProductBySlug } from '../controllers/portfolioController.js';
 import { uploadResume } from '../middleware/privateUpload.js';
 import { publicApiRateLimiter } from '../middleware/rateLimiter.js';
 
@@ -167,6 +168,10 @@ router.post('/careers/:slug/applications', uploadResume.single('resume'), submit
 router.get('/gallery', getPublicGallery);
 router.get('/gallery/:slug', getPublicAlbumBySlug);
 router.get('/gallery-images', getPublicGalleryImages);
+
+// Digital Products Showcase (Public, published only)
+router.get('/products', getPublicProducts);
+router.get('/products/:slug', getPublicProductBySlug);
 
 // Sitemap & Search Engine Directives
 router.get('/sitemap.xml', generateSitemapXml);

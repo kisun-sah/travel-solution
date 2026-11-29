@@ -108,7 +108,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
   if (isVideoMode) {
     return (
       <section className="relative w-full overflow-hidden bg-slate-900">
-        <div className="relative w-full h-[90vh] min-h-[640px] flex items-center justify-center">
+        <div className="relative w-full min-h-[580px] sm:min-h-[640px] md:h-[90vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
           <div className="absolute inset-0 z-0 overflow-hidden">
             {!videoError ? (
               <video
@@ -142,7 +142,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
           </div>
 
           {activeSlide && (
-            <div className="relative z-10 max-w-5xl mx-auto px-4 text-center text-white flex flex-col items-center">
+            <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-14 text-center text-white flex flex-col items-center">
               {activeSlide.badge && (
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-cyan-300 text-xs sm:text-sm font-bold tracking-wider uppercase mb-5 shadow-sm">
                   <Sparkles className="w-4 h-4 text-cyan-300" />
@@ -195,7 +195,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="relative w-full h-[90vh] min-h-[640px] flex items-center justify-center">
+        <div className="relative w-full min-h-[580px] sm:min-h-[640px] md:h-[90vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
           <div className="absolute inset-0 z-0 overflow-hidden">
             {imageSlides.map((slide, idx) => (
               <div
@@ -218,7 +218,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                 <button
                   type="button"
                   onClick={handlePrevSlide}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
+                  className="absolute left-3 sm:left-4 bottom-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
                   aria-label="Previous Slide"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -226,7 +226,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                 <button
                   type="button"
                   onClick={handleNextSlide}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
+                  className="absolute right-3 sm:right-4 bottom-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md flex items-center justify-center transition-all shadow-lg"
                   aria-label="Next Slide"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -251,7 +251,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
           </div>
 
           {activeSlide && (
-            <div className="relative z-10 max-w-5xl mx-auto px-4 text-center text-white flex flex-col items-center">
+            <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-14 text-center text-white flex flex-col items-center">
               {activeSlide.badge && (
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-cyan-300 text-xs sm:text-sm font-bold tracking-wider uppercase mb-5 shadow-sm">
                   <Sparkles className="w-4 h-4 text-cyan-300" />
@@ -295,7 +295,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
   const badgeText = 'NEXT-GEN DIGITAL SOLUTIONS';
 
   return (
-    <section className="relative w-full pt-32 pb-20 lg:pt-36 lg:pb-28 bg-gradient-to-b from-[#F8FAFC] via-[#EFF6FF]/40 to-[#FFFFFF] text-slate-900 overflow-hidden border-b border-slate-200">
+    <section className="relative w-full pt-32 pb-16 sm:pb-20 lg:pt-36 lg:pb-28 bg-gradient-to-b from-[#F8FAFC] via-[#EFF6FF]/40 to-[#FFFFFF] text-slate-900 overflow-hidden border-b border-slate-200">
       {/* Soft Ambient Radial Lighting */}
       <div className="absolute top-1/4 left-1/3 w-[600px] h-[300px] bg-blue-100/60 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute top-10 right-10 w-96 h-96 bg-cyan-100/50 rounded-full blur-[110px] pointer-events-none" />
@@ -312,7 +312,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
               </div>
 
               {/* Powerful Professional Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#172554] tracking-tight leading-[1.15]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#172554] tracking-tight leading-[1.15]">
                 Grow Your Business with{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500">
                   AI-Powered
@@ -378,12 +378,12 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                 <img
                   src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80"
                   alt="AI Technology & Analytics Dashboard"
-                  className="w-full h-[380px] sm:h-[420px] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="w-full h-[280px] sm:h-[380px] lg:h-[420px] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/30 via-transparent to-cyan-500/10" />
 
                 {/* Floating Telemetry Badge 1: AI Brain Automation */}
-                <div className="absolute top-5 left-5 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-xl flex items-center gap-3">
+                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-xl flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
                   <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
                     <Bot className="w-5 h-5" />
                   </div>
@@ -398,7 +398,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                 </div>
 
                 {/* Floating Telemetry Badge 2: Growth Metric */}
-                <div className="absolute bottom-5 right-5 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/90 shadow-xl flex items-center gap-3">
+                <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 shadow-xl flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
                   <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
                     <TrendingUp className="w-5 h-5" />
                   </div>

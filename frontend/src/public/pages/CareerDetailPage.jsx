@@ -205,7 +205,7 @@ export default function CareerDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Job Description & Requirements */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm space-y-6">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
               <div>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">About the Role</h3>
                 <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
@@ -251,8 +251,8 @@ export default function CareerDetailPage() {
           </div>
 
           {/* Right Column: 35MB Application Form Drawer */}
-          <div className="lg:col-span-5 sticky top-28">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm">
               <h3 className="text-xl font-bold text-slate-900 mb-2">Apply for this Role</h3>
               <p className="text-xs text-slate-500 mb-6">
                 Submit your profile and resume. Resumes up to 35 MB are supported.

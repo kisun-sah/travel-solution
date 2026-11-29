@@ -13,13 +13,13 @@ export default function BottomCtaBanner() {
   return (
     <section className="py-20 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <ScaleIn className="relative rounded-3xl p-8 sm:p-14 lg:p-16 overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
+        <ScaleIn className="relative rounded-3xl p-6 sm:p-12 lg:p-16 overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
           {/* Subtle Ambient Radial Lighting */}
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-white/20 rounded-full blur-[100px] pointer-events-none" />
 
           {/* Left Text */}
           <div className="relative z-10 max-w-2xl text-left">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4 drop-shadow-sm">
+            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4 drop-shadow-sm">
               Ready to Grow Your Business?
             </h2>
 
@@ -49,7 +49,7 @@ export default function BottomCtaBanner() {
           </div>
 
           {/* Right AI Robot Graphic */}
-          <div className="relative z-10 shrink-0 w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+          <div className="relative z-10 shrink-0 w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 flex items-center justify-center">
             <img
               src="/assets/illustrations/robot-analytics-dashboard.jpg"
               alt="AI Robot Digital Partner"

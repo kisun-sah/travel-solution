@@ -158,7 +158,7 @@ export default function BlogDetailPage() {
               Blogs
             </Link>
             <span>/</span>
-            <span className="text-slate-900 font-semibold truncate max-w-xs">{post.title}</span>
+            <span className="text-slate-900 font-semibold truncate max-w-[160px] sm:max-w-xs">{post.title}</span>
           </div>
         </ScrollReveal>
 
@@ -225,7 +225,7 @@ export default function BlogDetailPage() {
             />
 
             {/* Author Bio Box */}
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-4 mt-12">
+            <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center gap-4 mt-12">
               <div
                 className="w-14 h-14 rounded-full text-white font-black text-xl flex items-center justify-center shrink-0 shadow-md"
                 style={{ backgroundColor: 'var(--brand-primary, #3B66D4)' }}
@@ -353,7 +353,7 @@ export default function BlogDetailPage() {
                 Share This Article
               </h3>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <a
                   href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
                   target="_blank"

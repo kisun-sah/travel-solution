@@ -18,24 +18,24 @@ import {
 export default function TopHeaderBar() {
   const { settings } = useCms();
 
-  const phone = settings?.contactPhone || '01-4546038';
-  const email = settings?.contactEmail || 'info@globalhelpfoundation.org.np';
+  const phone = settings?.contactPhone || '9700278569';
+  const email = settings?.contactEmail || 'kbrdigital@gmail.com';
   const socials = settings?.socialLinks || {};
 
   return (
     <div
-      className="w-full text-white h-10 px-4 sm:px-6 lg:px-12 flex items-center justify-between text-xs sm:text-sm font-medium z-40 transition-colors duration-200"
+      className="w-full text-white h-10 px-3 sm:px-6 lg:px-12 flex items-center justify-between gap-2 text-[11px] sm:text-sm font-medium z-40 transition-colors duration-200 overflow-hidden"
       style={{ backgroundColor: 'var(--brand-primary, #3B66D4)' }}
     >
       {/* Left: Contact Phone & Email */}
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="flex items-center gap-3 sm:gap-6 min-w-0">
         <a
           href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
-          className="flex items-center gap-1.5 hover:text-cyan-200 transition-colors"
+          className="flex items-center gap-1.5 hover:text-cyan-200 transition-colors truncate"
           title="Direct Phone Inquiry"
         >
-          <Phone className="w-3.5 h-3.5 opacity-90" />
-          <span className="tracking-tight">{phone}</span>
+          <Phone className="w-3.5 h-3.5 opacity-90 shrink-0" />
+          <span className="tracking-tight truncate">{phone}</span>
         </a>
 
         <a
@@ -43,13 +43,13 @@ export default function TopHeaderBar() {
           className="hidden md:flex items-center gap-1.5 hover:text-cyan-200 transition-colors"
           title="Direct Email Inquiry"
         >
-          <Mail className="w-3.5 h-3.5 opacity-90" />
+          <Mail className="w-3.5 h-3.5 opacity-90 shrink-0" />
           <span className="tracking-tight">{email}</span>
         </a>
       </div>
 
       {/* Center: Social Media Icons Row */}
-      <div className="flex items-center gap-3">
+      <div className="hidden sm:flex items-center gap-3 shrink-0">
         {socials.facebook && (
           <a
             href={socials.facebook}

@@ -213,7 +213,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: Heading & Mission Statement */}
             <FadeUp delay={0.05} className="lg:col-span-5 text-left space-y-5">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#111827] tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#111827] tracking-tight leading-[1.12]">
                 {headerTitle}
               </h1>
 
@@ -236,7 +236,7 @@ export default function AboutPage() {
 
             {/* Right Column: Curved Glass Skyscraper Architecture (Image 1 Reference) */}
             <ScaleIn delay={0.15} className="lg:col-span-7 relative flex justify-end">
-              <div className="relative w-full max-w-2xl h-[340px] sm:h-[420px] lg:h-[460px] rounded-3xl sm:rounded-[36px] overflow-hidden shadow-2xl shadow-sky-900/10 border-4 border-white/80 group">
+              <div className="relative w-full max-w-2xl h-[280px] sm:h-[400px] lg:h-[460px] rounded-3xl sm:rounded-[36px] overflow-hidden shadow-2xl shadow-sky-900/10 border-4 border-white/80 group">
                 <img
                   src={resolveMediaUrl(heroSkyscraperImage)}
                   alt="Modern Curved Architecture Perspective"
@@ -246,7 +246,7 @@ export default function AboutPage() {
                 <div className="absolute inset-0 bg-gradient-to-tr from-sky-900/20 via-transparent to-transparent pointer-events-none" />
 
                 {/* Floating Architectural Badge */}
-                <div className="absolute bottom-6 left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-lg flex items-center gap-3">
+                <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-6 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/80 shadow-lg flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
                   <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
                     <Sparkles className="w-5 h-5" />
                   </div>

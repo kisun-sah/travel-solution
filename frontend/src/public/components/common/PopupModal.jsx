@@ -1,113 +1,133 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getActivePopup, resolveMediaUrl } from '../../lib/api';
-import { X, Sparkles, ArrowRight } from 'lucide-react';
+import { X } from 'lucide-react';
+import {
+  getSafePopupDestination,
+  shouldShowPopup,
+  markPopupShown,
+} from './popupUtils';
 
 export default function PopupModal() {
+  const navigate = useNavigate();
   const [popup, setPopup] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
 
+  const handleClose = useCallback(() => {
+    if (popup) {
+      markPopupShown(popup, {
+        session: typeof sessionStorage !== 'undefined' ? sessionStorage : null,
+        local: typeof localStorage !== 'undefined' ? localStorage : null,
+      });
+    }
+    setIsOpen(false);
+  }, [popup]);
+
   useEffect(() => {
+    let isMounted = true;
+    let timerId = null;
+
     async function loadPopup() {
       try {
         const data = await getActivePopup();
-        if (!data || !data._id) return;
+        if (!isMounted) return;
 
-        const popupId = data._id;
-        const frequency = data.frequency || 'once_per_session';
+        const canShow = shouldShowPopup(data, {
+          session: typeof sessionStorage !== 'undefined' ? sessionStorage : null,
+          local: typeof localStorage !== 'undefined' ? localStorage : null,
+        });
+        if (!canShow) return;
 
-        if (frequency === 'once_per_session') {
-          const sessionKey = `popup_shown_${popupId}`;
-          if (sessionStorage.getItem(sessionKey)) return;
-        } else if (frequency === 'once_per_day') {
-          const localKey = `popup_shown_${popupId}`;
-          const lastShown = localStorage.getItem(localKey);
-          if (lastShown) {
-            const timeDiff = Date.now() - parseInt(lastShown, 10);
-            if (timeDiff < 24 * 60 * 60 * 1000) return;
-          }
-        }
-
-        // Delay popup slightly for smooth UX (e.g., 2 seconds after page load)
-        const timer = setTimeout(() => {
+        timerId = setTimeout(() => {
+          if (!isMounted) return;
           setPopup(data);
           setIsOpen(true);
         }, 2000);
-
-        return () => clearTimeout(timer);
-      } catch (e) {
-        // No active popup or error, gracefully ignore
+      } catch {
+        // No active popup or network error; silently ignore
       }
     }
 
     loadPopup();
+
+    return () => {
+      isMounted = false;
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
-  const handleClose = () => {
-    if (!popup) return;
-    const popupId = popup._id;
-    const frequency = popup.frequency || 'once_per_session';
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, handleClose]);
 
-    if (frequency === 'once_per_session') {
-      sessionStorage.setItem(`popup_shown_${popupId}`, 'true');
-    } else if (frequency === 'once_per_day') {
-      localStorage.setItem(`popup_shown_${popupId}`, Date.now().toString());
+  if (!isOpen || !popup || !popup.mediaUrl) return null;
+
+  const imageSrc = resolveMediaUrl(popup.mediaUrl);
+  const destinationUrl = getSafePopupDestination(popup.ctaLink);
+  const isInternalRoute = Boolean(destinationUrl && destinationUrl.startsWith('/') && !destinationUrl.startsWith('//'));
+
+  const handleImageClick = (e) => {
+    if (!destinationUrl) return;
+    handleClose();
+    if (isInternalRoute) {
+      e.preventDefault();
+      navigate(destinationUrl);
     }
-
-    setIsOpen(false);
   };
 
-  if (!isOpen || !popup) return null;
+  const imageElement = (
+    <img
+      src={imageSrc}
+      alt={popup.title || 'Announcement'}
+      onError={handleClose}
+      className="block w-auto h-auto max-w-full max-h-[82vh] object-contain rounded-xl select-none"
+    />
+  );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-      <div className="relative w-full max-w-lg glass-panel rounded-3xl border border-white/20 shadow-2xl overflow-hidden p-6 sm:p-8 animate-in zoom-in-95 duration-200">
-        {/* Close Button */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Popup announcement"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          handleClose();
+        }
+      }}
+    >
+      <div className="relative flex items-center justify-center max-w-[92vw] sm:max-w-2xl lg:max-w-3xl max-h-[85vh]">
         <button
-          onClick={handleClose}
-          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
-          aria-label="Close Announcement"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleClose();
+          }}
+          className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/80"
+          aria-label="Close popup"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        {/* Media Preview if attached */}
-        {popup.mediaUrl && (
-          <div className="aspect-[16/9] rounded-2xl overflow-hidden mb-6 bg-slate-900 border border-white/10">
-            <img
-              src={resolveMediaUrl(popup.mediaUrl)}
-              alt={popup.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
-
-        {/* Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Limited Time Opportunity</span>
-        </div>
-
-        {/* Title */}
-        <h3 className="text-2xl font-extrabold text-white mb-3">
-          {popup.title}
-        </h3>
-
-        {/* Content */}
-        <div
-          className="text-sm text-slate-300 leading-relaxed mb-6 prose prose-invert max-w-none"
-          dangerouslySetInnerHTML={{ __html: popup.content }}
-        />
-
-        {/* CTA Button */}
-        {popup.ctaText && popup.ctaLink && (
+        {destinationUrl ? (
           <a
-            href={popup.ctaLink}
-            onClick={handleClose}
-            className="w-full py-3.5 btn-primary-glow font-bold text-sm flex items-center justify-center gap-2 shadow-neon-cyan"
+            href={destinationUrl}
+            onClick={handleImageClick}
+            className="block max-w-full max-h-[82vh] rounded-xl focus:outline-none focus:ring-2 focus:ring-white/80 cursor-pointer"
           >
-            <span>{popup.ctaText}</span>
-            <ArrowRight className="w-4 h-4" />
+            {imageElement}
           </a>
+        ) : (
+          <div className="max-w-full max-h-[82vh] rounded-xl">
+            {imageElement}
+          </div>
         )}
       </div>
     </div>

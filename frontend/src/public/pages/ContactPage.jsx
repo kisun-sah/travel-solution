@@ -165,7 +165,7 @@ export default function ContactPage() {
 
           {/* Right Column: Interactive Order / Hire Form */}
           <ScaleIn delay={0.15} className="lg:col-span-7">
-            <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-sm">
+            <div className="bg-white rounded-3xl p-5 sm:p-8 lg:p-10 border border-slate-200/80 shadow-sm">
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Send Project Brief</h3>
               <p className="text-sm text-slate-600 mb-8">
                 Fill in the details below to receive a comprehensive proposal and delivery schedule.

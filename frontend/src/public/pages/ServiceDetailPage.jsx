@@ -155,7 +155,7 @@ export default function ServiceDetailPage() {
 
         {/* Featured Image Banner */}
         {service.featuredImage && (
-          <ScrollReveal preset="fade-up" delay={0.1} className="aspect-[21/9] rounded-3xl overflow-hidden mb-12 bg-white border border-slate-200 shadow-xl">
+          <ScrollReveal preset="fade-up" delay={0.1} className="aspect-[16/9] sm:aspect-[21/9] rounded-2xl sm:rounded-3xl overflow-hidden mb-8 sm:mb-12 bg-white border border-slate-200 shadow-xl">
             <img
               src={resolveMediaUrl(service.featuredImage)}
               alt={service.title}
@@ -257,7 +257,7 @@ export default function ServiceDetailPage() {
                 <h3 className="text-xl font-bold text-slate-900 mb-6">
                   Screenshots & Architecture Deliverables
                 </h3>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {galleryImages.map((img, idx) => (
                     <div
                       key={idx}

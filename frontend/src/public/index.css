@@ -8,9 +8,11 @@
   --brand-font: 'Inter', system-ui, sans-serif;
 }
 
+html,
 body {
   font-family: var(--brand-font);
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Glassmorphism primitives */
@@ -150,6 +152,14 @@ body {
 }
 
 /* Rich Text Article Rendering (Public Blog Compatibility) */
+.rich-article-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.rich-article-content iframe,
+.rich-article-content video {
+  max-width: 100%;
+}
 .rich-article-content h1 {
   font-size: 2rem;
   font-weight: 800;

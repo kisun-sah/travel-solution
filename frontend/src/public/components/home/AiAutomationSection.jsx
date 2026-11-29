@@ -50,11 +50,11 @@ export default function AiAutomationSection() {
               <img
                 src="/assets/illustrations/ai-robot-workflows.jpg"
                 alt="AI Robot Automated Workflows"
-                className="w-full h-[400px] sm:h-[440px] object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-[300px] sm:h-[400px] lg:h-[440px] object-cover transition-transform duration-700 group-hover:scale-105"
               />
 
               {/* Floating Status Pill */}
-              <div className="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-slate-200/90 shadow-xl flex items-center justify-between">
+              <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-xl flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-cyan-500 text-white flex items-center justify-center font-bold shadow-md shadow-cyan-500/25">
                     <Cpu className="w-5 h-5 animate-pulse" />

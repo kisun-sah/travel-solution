@@ -172,13 +172,13 @@ export default function Navbar() {
             : 'sticky top-0 left-0 right-0 bg-white text-slate-900 shadow-sm border-b border-slate-200'
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
           {/* ================= LEFT ZONE: BRAND LOGO (WHITE HANGING TAB BADGE) ================= */}
           <Link
             to="/"
             className={`group self-start bg-white rounded-t-none rounded-b-2xl sm:rounded-b-3xl shadow-xl shadow-slate-900/15 border-x border-b border-slate-100/90 flex items-center justify-center transition-all duration-300 z-20 ${scrolled
-              ? 'h-16 min-w-[76px] sm:min-w-[88px] max-w-[130px] p-1.5'
-              : 'h-24 sm:h-28 md:h-32 min-w-[96px] sm:min-w-[116px] md:min-w-[130px] max-w-[180px] p-2 sm:p-2.5 md:p-3'
+              ? 'h-14 sm:h-16 min-w-[68px] sm:min-w-[88px] max-w-[120px] sm:max-w-[130px] p-1.5'
+              : 'h-20 sm:h-28 md:h-32 min-w-[74px] sm:min-w-[116px] md:min-w-[130px] max-w-[125px] sm:max-w-[180px] p-2 sm:p-2.5 md:p-3'
               }`}
             title={settings?.siteName || 'Home'}
           >
@@ -302,7 +302,7 @@ export default function Navbar() {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="fixed top-0 right-0 bottom-0 w-84 max-w-[85vw] bg-white p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
+          <div className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-white p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">

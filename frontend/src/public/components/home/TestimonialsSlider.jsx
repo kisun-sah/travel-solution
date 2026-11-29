@@ -140,12 +140,12 @@ export default function TestimonialsSlider({ testimonials = [] }) {
           </button>
 
           {/* Testimonial Box */}
-          <div className="w-full bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/90 shadow-xl relative text-center flex flex-col items-center transition-all duration-500">
+          <div className="w-full bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/90 shadow-xl relative text-center flex flex-col items-center transition-all duration-500">
             {/* Quote Icon */}
-            <Quote className="w-12 h-12 text-blue-200 mb-6" />
+            <Quote className="w-10 h-10 sm:w-12 sm:h-12 text-blue-200 mb-4 sm:mb-6" />
 
             {/* Quote Text — uses CMS "quote" field */}
-            <p className="text-lg sm:text-2xl font-medium text-[#172554] leading-relaxed max-w-2xl mb-8 italic">
+            <p className="text-base sm:text-xl md:text-2xl font-medium text-[#172554] leading-relaxed max-w-2xl mb-6 sm:mb-8 italic">
               &ldquo;{current.quote}&rdquo;
             </p>
 
@@ -193,18 +193,36 @@ export default function TestimonialsSlider({ testimonials = [] }) {
         </ScaleIn>
 
         {/* Pagination Dots + Mobile Controls */}
-        <div className="mt-8 flex items-center justify-center gap-2">
-          {items.map((_, dotIdx) => (
-            <button
-              key={dotIdx}
-              type="button"
-              onClick={() => setCurrentIndex(dotIdx)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                dotIdx === currentIndex ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'
-              }`}
-              aria-label={`Go to testimonial ${dotIdx + 1}`}
-            />
-          ))}
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="sm:hidden w-9 h-9 rounded-full bg-white text-slate-700 hover:text-blue-600 shadow-sm border border-slate-200/90 flex items-center justify-center active:scale-95"
+            aria-label="Previous Testimonial"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <div className="flex items-center gap-2">
+            {items.map((_, dotIdx) => (
+              <button
+                key={dotIdx}
+                type="button"
+                onClick={() => setCurrentIndex(dotIdx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  dotIdx === currentIndex ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'
+                }`}
+                aria-label={`Go to testimonial ${dotIdx + 1}`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={handleNext}
+            className="sm:hidden w-9 h-9 rounded-full bg-white text-slate-700 hover:text-blue-600 shadow-sm border border-slate-200/90 flex items-center justify-center active:scale-95"
+            aria-label="Next Testimonial"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Source indicator */}

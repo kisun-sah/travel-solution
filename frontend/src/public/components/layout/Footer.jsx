@@ -239,9 +239,9 @@ export default function Footer() {
                 </a>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-cyan-300 flex-shrink-0" />
-                <a href={`mailto:${email}`} className="hover:text-white truncate">
+                <a href={`mailto:${email}`} className="hover:text-white truncate min-w-0">
                   {email}
                 </a>
               </div>
@@ -281,13 +281,13 @@ export default function Footer() {
         </div>
 
         {/* ================= BOTTOM COPYRIGHT BAR ================= */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-200 text-center sm:text-left">
           <div>
             {settings?.copyrightText ||
               `© ${new Date().getFullYear()} Global Service Travel & IT Solutions. Powered 100% Dynamically by Master Admin CMS.`}
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             <Link to="/about" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>
@@ -307,7 +307,7 @@ export default function Footer() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Direct WhatsApp Chat"
-        className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-2xl shadow-emerald-500/50 hover:scale-105 active:scale-95 transition-all"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5 p-3 sm:px-4 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-2xl shadow-emerald-500/50 hover:scale-105 active:scale-95 transition-all"
       >
         <MessageCircle className="w-5 h-5 fill-current" />
         <span className="hidden sm:inline">WhatsApp Us</span>

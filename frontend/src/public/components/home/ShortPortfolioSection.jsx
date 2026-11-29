@@ -116,9 +116,9 @@ export default function ShortPortfolioSection() {
             </h2>
 
             {/* Dynamic Typing Subheading */}
-            <div className="text-base sm:text-xl font-medium text-blue-100 flex items-center gap-2 h-8">
+            <div className="text-base sm:text-xl font-medium text-blue-100 flex flex-wrap items-center gap-2 min-h-[2rem]">
               <span>I'm a</span>
-              <span className="font-bold text-sky-300 min-w-[220px]">
+              <span className="font-bold text-sky-300 min-w-[160px] sm:min-w-[220px]">
                 {displayText}
                 <span className="inline-block w-0.5 h-5 bg-sky-300 ml-1 translate-y-0.5 animate-pulse" />
               </span>
@@ -239,12 +239,12 @@ export default function ShortPortfolioSection() {
           {/* ================= RIGHT COLUMN: INTERACTIVE FLOATING SKILL HUB / ORBIT ================= */}
           <div className="lg:col-span-5 relative">
             {/* Desktop Orbit Canvas */}
-            <div className="relative min-h-[460px] flex items-center justify-center py-6">
+            <div className="relative lg:min-h-[460px] flex flex-wrap lg:flex-nowrap items-center justify-center gap-3 lg:gap-0 py-4 lg:py-6">
               {/* Node 1: Top-Left (Laravel / PHP Backend) */}
               <motion.div
                 animate={{ y: [0, -7, 0] }}
                 transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="lg:absolute lg:top-4 lg:-left-6 z-20 mb-4 lg:mb-0"
+                className="lg:absolute lg:top-4 lg:-left-6 z-20 lg:mb-0"
               >
                 <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#142B5B]/85 border border-white/20 backdrop-blur-xl shadow-[0_12px_30px_rgba(3,10,30,0.5)] text-white hover:border-rose-400/50 transition-colors">
                   <span className="w-3 h-3 rounded-full bg-rose-500 shadow-md shadow-rose-500/80 animate-pulse" />
@@ -258,7 +258,7 @@ export default function ShortPortfolioSection() {
               <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="lg:absolute lg:top-8 lg:-right-4 z-20 mb-4 lg:mb-0"
+                className="lg:absolute lg:top-8 lg:-right-4 z-20 lg:mb-0"
               >
                 <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#142B5B]/85 border border-white/20 backdrop-blur-xl shadow-[0_12px_30px_rgba(3,10,30,0.5)] text-white hover:border-purple-400/50 transition-colors">
                   <Cpu className="w-4 h-4 text-purple-300" />
@@ -306,7 +306,7 @@ export default function ShortPortfolioSection() {
               <motion.div
                 animate={{ y: [0, 7, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="lg:absolute lg:bottom-4 lg:-left-8 z-20 mt-4 lg:mt-0"
+                className="lg:absolute lg:bottom-4 lg:-left-8 z-20 lg:mt-0"
               >
                 <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#142B5B]/85 border border-white/20 backdrop-blur-xl shadow-[0_12px_30px_rgba(3,10,30,0.5)] text-white hover:border-emerald-400/50 transition-colors">
                   <Bot className="w-4 h-4 text-emerald-300" />
@@ -323,7 +323,7 @@ export default function ShortPortfolioSection() {
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut' }}
-                className="lg:absolute lg:bottom-6 lg:-right-6 z-20 mt-4 lg:mt-0"
+                className="lg:absolute lg:bottom-6 lg:-right-6 z-20 lg:mt-0"
               >
                 <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#142B5B]/85 border border-white/20 backdrop-blur-xl shadow-[0_12px_30px_rgba(3,10,30,0.5)] text-white hover:border-cyan-400/50 transition-colors">
                   <BarChart3 className="w-4 h-4 text-cyan-300" />

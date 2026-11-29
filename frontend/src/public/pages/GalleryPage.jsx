@@ -380,7 +380,7 @@ export default function GalleryPage() {
                     </div>
 
                     {/* Album Info */}
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <div className="flex items-center gap-2 text-xs text-slate-500 mb-2 font-medium">
                         <Calendar className="w-3.5 h-3.5 text-[var(--brand-primary,#3B66D4)]" />
                         <span>{formattedDate}</span>
@@ -397,7 +397,7 @@ export default function GalleryPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="px-6 pb-6 pt-0 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                  <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-slate-100">
                     <button
                       type="button"
                       onClick={() => openAlbumSlideshow(item)}

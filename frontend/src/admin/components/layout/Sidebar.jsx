@@ -80,17 +80,7 @@ export const NAVIGATION_SECTIONS = [
     id: 'content-management',
     title: 'CONTENT MANAGEMENT',
     items: [
-      {
-        id: 'projects-submenu',
-        key: 'projects',
-        label: 'Projects',
-        icon: LayoutGrid,
-        perm: 'services:read',
-        submenus: [
-          { key: 'projects', label: 'All Projects', icon: LayoutGrid, perm: 'services:read' },
-          { key: 'projects/create', label: 'Create Project', icon: FolderPlus, perm: 'services:create' },
-        ],
-      },
+
       {
         id: 'products-submenu',
         key: 'products',
@@ -168,7 +158,7 @@ function readStoredMap(storageKey, fallback) {
   try {
     const raw = localStorage.getItem(storageKey);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch { }
   return fallback;
 }
 
@@ -231,7 +221,7 @@ export function Sidebar({
         setExpandedGroups((prev) => {
           if (prev[section.id]) return prev;
           const next = { ...prev, [section.id]: true };
-          try { localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(next)); } catch {}
+          try { localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(next)); } catch { }
           return next;
         });
         section.items.forEach((item) => {
@@ -239,7 +229,7 @@ export function Sidebar({
             setExpandedSubmenus((prev) => {
               if (prev[item.id]) return prev;
               const next = { ...prev, [item.id]: true };
-              try { localStorage.setItem(STORAGE_PARENTS_KEY, JSON.stringify(next)); } catch {}
+              try { localStorage.setItem(STORAGE_PARENTS_KEY, JSON.stringify(next)); } catch { }
               return next;
             });
           }
@@ -251,7 +241,7 @@ export function Sidebar({
   const toggleGroup = (groupId) => {
     setExpandedGroups((prev) => {
       const next = { ...prev, [groupId]: !prev[groupId] };
-      try { localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(next)); } catch {}
+      try { localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(next)); } catch { }
       return next;
     });
   };
@@ -260,7 +250,7 @@ export function Sidebar({
     if (collapsed && onToggleCollapse) onToggleCollapse();
     setExpandedSubmenus((prev) => {
       const next = { ...prev, [itemId]: !prev[itemId] };
-      try { localStorage.setItem(STORAGE_PARENTS_KEY, JSON.stringify(next)); } catch {}
+      try { localStorage.setItem(STORAGE_PARENTS_KEY, JSON.stringify(next)); } catch { }
       return next;
     });
   };
@@ -410,9 +400,8 @@ export function Sidebar({
                       <div key={item.id}>
                         <button
                           type="button"
-                          className={`nav-parent-btn ${isSubOpen ? 'expanded' : ''} ${
-                            hasActiveSub ? 'active-parent' : ''
-                          }`}
+                          className={`nav-parent-btn ${isSubOpen ? 'expanded' : ''} ${hasActiveSub ? 'active-parent' : ''
+                            }`}
                           onClick={() => toggleSubmenu(item.id)}
                           aria-expanded={isSubOpen}
                         >

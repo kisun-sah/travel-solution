@@ -1,9 +1,23 @@
+import mongoose from 'mongoose';
 import { ContactSubmission } from '../models/ContactSubmission.js';
+import { TravelPackage } from '../models/TravelPackage.js';
 import { recordAudit } from '../services/auditService.js';
 
 export async function submitContact(req, res, next) {
   try {
-    const { name, email, phone, subject, message, sourcePage, honeypot } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      subject,
+      message,
+      sourcePage,
+      honeypot,
+      packageRef,
+      packageSlug,
+      preferredTravelDate,
+      travelerCount,
+    } = req.body;
 
     // Honeypot spam protection
     if (honeypot) {
@@ -17,13 +31,74 @@ export async function submitContact(req, res, next) {
       });
     }
 
-    const submission = await ContactSubmission.create({
+    let resolvedPackage = null;
+    if (packageRef || packageSlug) {
+      const pkgQuery = { status: 'published', isDeleted: false };
+      if (packageRef) {
+        if (!mongoose.Types.ObjectId.isValid(String(packageRef))) {
+          return res.status(400).json({
+            success: false,
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid package reference.' },
+          });
+        }
+        pkgQuery._id = packageRef;
+      } else {
+        pkgQuery.slug = String(packageSlug).trim().toLowerCase();
+      }
+
+      const candidate = await TravelPackage.findOne(pkgQuery)
+        .populate({
+          path: 'primaryDestination',
+          match: { status: 'published', isDeleted: false },
+          select: '_id status isDeleted',
+        })
+        .select('_id title slug primaryDestination')
+        .lean();
+
+      if (!candidate || !candidate.primaryDestination) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_PACKAGE',
+            message: 'Selected tour package is unavailable or no longer published.',
+          },
+        });
+      }
+      resolvedPackage = candidate;
+    }
+
+    let parsedTravelerCount = null;
+    if (travelerCount !== undefined && travelerCount !== null && travelerCount !== '') {
+      const n = Number(travelerCount);
+      if (!Number.isFinite(n) || !Number.isInteger(n) || n < 1 || n > 500) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Traveler count must be a whole number between 1 and 500.',
+          },
+        });
+      }
+      parsedTravelerCount = n;
+    }
+
+    const cleanTravelDate = preferredTravelDate ? String(preferredTravelDate).trim().slice(0, 80) : '';
+    const defaultSubject = resolvedPackage
+      ? `Package Enquiry: ${resolvedPackage.title}`
+      : 'General Inquiry';
+
+    await ContactSubmission.create({
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      phone: phone || '',
-      subject: subject || 'General Inquiry',
+      phone: phone ? String(phone).trim() : '',
+      subject: subject && String(subject).trim() ? String(subject).trim() : defaultSubject,
       message: message.trim(),
-      sourcePage: sourcePage || '/contact',
+      sourcePage: sourcePage || (resolvedPackage ? `/packages/${resolvedPackage.slug}` : '/contact'),
+      packageRef: resolvedPackage ? resolvedPackage._id : null,
+      packageSlug: resolvedPackage ? resolvedPackage.slug : '',
+      packageTitle: resolvedPackage ? resolvedPackage.title : '',
+      preferredTravelDate: cleanTravelDate,
+      travelerCount: parsedTravelerCount,
       status: 'new',
       ipAddress: req.ip || '',
     });
@@ -47,17 +122,28 @@ export async function listSubmissions(req, res, next) {
     if (req.query.status && req.query.status !== 'all') {
       filter.status = req.query.status;
     }
+    if (req.query.enquiryType === 'package') {
+      filter.packageRef = { $ne: null };
+    } else if (req.query.enquiryType === 'general') {
+      filter.packageRef = null;
+    }
     if (req.query.search) {
       filter.$or = [
         { name: { $regex: req.query.search, $options: 'i' } },
         { email: { $regex: req.query.search, $options: 'i' } },
         { subject: { $regex: req.query.search, $options: 'i' } },
+        { packageTitle: { $regex: req.query.search, $options: 'i' } },
+        { packageSlug: { $regex: req.query.search, $options: 'i' } },
       ];
     }
 
     const [total, submissions] = await Promise.all([
       ContactSubmission.countDocuments(filter),
-      ContactSubmission.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      ContactSubmission.find(filter)
+        .populate('packageRef', 'title slug')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
     ]);
 
     res.status(200).json({
@@ -67,7 +153,7 @@ export async function listSubmissions(req, res, next) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / limit) || 1,
       },
     });
   } catch (error) {
@@ -127,18 +213,37 @@ export async function deleteSubmission(req, res, next) {
   }
 }
 
+function escapeCsvCell(value) {
+  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+}
+
 export async function exportCsv(req, res, next) {
   try {
     const submissions = await ContactSubmission.find().sort({ createdAt: -1 });
 
-    const headers = ['ID', 'Name', 'Email', 'Phone', 'Subject', 'Message', 'Status', 'Date'];
+    const headers = [
+      'ID',
+      'Name',
+      'Email',
+      'Phone',
+      'Subject',
+      'Package',
+      'Travel Date',
+      'Travelers',
+      'Message',
+      'Status',
+      'Date',
+    ];
     const rows = submissions.map((s) => [
       s._id,
-      `"${(s.name || '').replace(/"/g, '""')}"`,
-      `"${(s.email || '').replace(/"/g, '""')}"`,
-      `"${(s.phone || '').replace(/"/g, '""')}"`,
-      `"${(s.subject || '').replace(/"/g, '""')}"`,
-      `"${(s.message || '').replace(/"/g, '""')}"`,
+      escapeCsvCell(s.name),
+      escapeCsvCell(s.email),
+      escapeCsvCell(s.phone),
+      escapeCsvCell(s.subject),
+      escapeCsvCell(s.packageTitle || s.packageSlug || ''),
+      escapeCsvCell(s.preferredTravelDate || ''),
+      s.travelerCount ?? '',
+      escapeCsvCell(s.message),
       s.status,
       s.createdAt.toISOString(),
     ]);

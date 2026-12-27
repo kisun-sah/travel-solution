@@ -149,6 +149,74 @@
         }
       }
     },
+    "/public/destinations": {
+      "get": {
+        "summary": "List published travel destinations with country/region filters and pagination",
+        "tags": ["Public Travel API"],
+        "responses": {
+          "200": { "description": "Paginated published destinations." }
+        }
+      }
+    },
+    "/public/destinations/{slug}": {
+      "get": {
+        "summary": "Retrieve a published destination and its linked published tour packages",
+        "tags": ["Public Travel API"],
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Published destination with related packages." },
+          "404": { "description": "Destination not found or unpublished." }
+        }
+      }
+    },
+    "/public/packages": {
+      "get": {
+        "summary": "List published tour packages with destination, category, duration, difficulty and price filters",
+        "tags": ["Public Travel API"],
+        "responses": {
+          "200": { "description": "Paginated published tour packages." }
+        }
+      }
+    },
+    "/public/packages/{slug}": {
+      "get": {
+        "summary": "Retrieve a published tour package by slug",
+        "tags": ["Public Travel API"],
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Published tour package details." },
+          "404": { "description": "Package not found or unpublished." }
+        }
+      }
+    },
+    "/destinations": {
+      "get": {
+        "summary": "List travel destinations for Admin (requires destinations:read)",
+        "tags": ["Travel Admin API"],
+        "responses": { "200": { "description": "Paginated destinations." } }
+      },
+      "post": {
+        "summary": "Create travel destination (requires destinations:create)",
+        "tags": ["Travel Admin API"],
+        "responses": { "201": { "description": "Destination created." } }
+      }
+    },
+    "/packages": {
+      "get": {
+        "summary": "List tour packages for Admin (requires packages:read)",
+        "tags": ["Travel Admin API"],
+        "responses": { "200": { "description": "Paginated tour packages." } }
+      },
+      "post": {
+        "summary": "Create tour package (requires packages:create)",
+        "tags": ["Travel Admin API"],
+        "responses": { "201": { "description": "Tour package created." } }
+      }
+    },
     "/public/contact": {
       "post": {
         "summary": "Submit visitor contact form inquiry",

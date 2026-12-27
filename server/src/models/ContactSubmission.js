@@ -32,6 +32,32 @@ const contactSubmissionSchema = new mongoose.Schema(
       type: String,
       default: '/contact',
     },
+    packageRef: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'TravelPackage',
+      default: null,
+      index: true,
+    },
+    packageSlug: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    packageTitle: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    preferredTravelDate: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    travelerCount: {
+      type: Number,
+      default: null,
+      min: 1,
+    },
     status: {
       type: String,
       enum: ['new', 'in_progress', 'replied', 'spam', 'archived'],

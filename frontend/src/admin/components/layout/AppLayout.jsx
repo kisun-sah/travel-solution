@@ -438,9 +438,9 @@ export function AppLayout() {
   };
   const aiActiveContext = ROUTE_MODULE_MAP[routeMod]
     ? {
-        moduleKey: ROUTE_MODULE_MAP[routeMod],
-        recordId: routeAction === 'edit' && routeId ? routeId : '',
-      }
+      moduleKey: ROUTE_MODULE_MAP[routeMod],
+      recordId: routeAction === 'edit' && routeId ? routeId : '',
+    }
     : null;
 
   return (

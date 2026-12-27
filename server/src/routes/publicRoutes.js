@@ -20,6 +20,8 @@ import {
   getPublicGalleryImages,
 } from '../controllers/galleryController.js';
 import { getPublicProducts, getPublicProductBySlug } from '../controllers/portfolioController.js';
+import { getPublicDestinations, getPublicDestinationBySlug } from '../controllers/destinationsController.js';
+import { getPublicPackages, getPublicPackageBySlug } from '../controllers/packagesController.js';
 import { uploadResume } from '../middleware/privateUpload.js';
 import { publicApiRateLimiter } from '../middleware/rateLimiter.js';
 
@@ -172,6 +174,12 @@ router.get('/gallery-images', getPublicGalleryImages);
 // Digital Products Showcase (Public, published only)
 router.get('/products', getPublicProducts);
 router.get('/products/:slug', getPublicProductBySlug);
+
+// Travel Destinations & Tour Packages (Public, published & non-deleted only)
+router.get('/destinations', getPublicDestinations);
+router.get('/destinations/:slug', getPublicDestinationBySlug);
+router.get('/packages', getPublicPackages);
+router.get('/packages/:slug', getPublicPackageBySlug);
 
 // Sitemap & Search Engine Directives
 router.get('/sitemap.xml', generateSitemapXml);

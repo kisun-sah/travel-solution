@@ -33,6 +33,8 @@ const aiSettingsSchema = new mongoose.Schema(
     enabledModules: {
       type: [String],
       default: [
+        'destination',
+        'package',
         'project',
         'product',
         'blog',

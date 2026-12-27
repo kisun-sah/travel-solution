@@ -1,6 +1,8 @@
 import { Page } from '../models/Page.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Service } from '../models/Service.js';
+import { Destination } from '../models/Destination.js';
+import { TravelPackage } from '../models/TravelPackage.js';
 import { MediaAsset } from '../models/MediaAsset.js';
 import { Redirect } from '../models/Redirect.js';
 import { SiteSettings } from '../models/SiteSettings.js';
@@ -45,20 +47,26 @@ export async function runFullSeoAudit(userId = null) {
   const settings = (await SiteSettings.findOne({ key: 'global' })) || {};
   const baseUrl = settings.seoDefaults?.canonicalBase || 'https://example.com';
 
-  const [pages, blogs, services, mediaList, redirects] = await Promise.all([
+  const [pages, blogs, services, destinations, packages, mediaList, redirects] = await Promise.all([
     Page.find({ status: 'published', isDeleted: false }),
     BlogPost.find({ status: 'published', isDeleted: false }),
     Service.find({ status: 'published', isDeleted: false }),
+    Destination.find({ status: 'published', isDeleted: false }),
+    TravelPackage.find({ status: 'published', isDeleted: false }),
     MediaAsset.find().limit(50),
     Redirect.find({ isActive: true }),
   ]);
 
   const activeRedirectSources = new Set(redirects.map((r) => r.sourcePath));
+  const publishedDestIds = new Set(destinations.map((d) => String(d._id)));
+  const visiblePackages = packages.filter((p) => p.primaryDestination && publishedDestIds.has(String(p.primaryDestination)));
 
   // Build route lookup sets for broken link detection
-  const validRoutes = new Set(['/', '/contact', '/about', '/services', '/blog', '/careers', '/gallery']);
+  const validRoutes = new Set(['/', '/contact', '/about', '/destinations', '/packages', '/services', '/blog', '/careers', '/gallery']);
   pages.forEach((p) => validRoutes.add(`/${p.slug}`));
   services.forEach((s) => validRoutes.add(`/services/${s.slug}`));
+  destinations.forEach((d) => validRoutes.add(`/destinations/${d.slug}`));
+  visiblePackages.forEach((pkg) => validRoutes.add(`/packages/${pkg.slug}`));
   blogs.forEach((b) => validRoutes.add(`/blog/${b.slug}`));
 
   const issues = [];
@@ -503,6 +511,81 @@ export async function runFullSeoAudit(userId = null) {
     }
   }
 
+  // 4b. Audit Destinations & Travel Packages
+  destinations.forEach((d) => {
+    const title = d.seo?.title || d.title || '';
+    const desc = d.seo?.metaDescription || d.shortDescription || '';
+    if (!title) {
+      issues.push({
+        id: d._id,
+        itemType: 'destination',
+        module: 'Destinations',
+        moduleRoute: 'destinations',
+        title: d.title || 'Untitled Destination',
+        slug: d.slug,
+        category: 'metadata',
+        severity: 'error',
+        field: 'seo.title',
+        message: 'Destination is missing SEO Title tag',
+        recommendation: 'Add a descriptive SEO title featuring destination country/region.',
+      });
+      metadataDeficits += 12;
+    }
+    if (!desc) {
+      issues.push({
+        id: d._id,
+        itemType: 'destination',
+        module: 'Destinations',
+        moduleRoute: 'destinations',
+        title: d.title || 'Untitled Destination',
+        slug: d.slug,
+        category: 'metadata',
+        severity: 'warning',
+        field: 'seo.metaDescription',
+        message: 'Destination is missing Meta Description',
+        recommendation: 'Add a concise 120-155 character meta description for search snippets.',
+      });
+      metadataDeficits += 8;
+    }
+  });
+
+  visiblePackages.forEach((pkg) => {
+    const title = pkg.seo?.title || pkg.title || '';
+    const desc = pkg.seo?.metaDescription || pkg.shortDescription || '';
+    if (!title) {
+      issues.push({
+        id: pkg._id,
+        itemType: 'package',
+        module: 'Tour Packages',
+        moduleRoute: 'packages',
+        title: pkg.title || 'Untitled Package',
+        slug: pkg.slug,
+        category: 'metadata',
+        severity: 'error',
+        field: 'seo.title',
+        message: 'Tour Package is missing SEO Title tag',
+        recommendation: 'Add a clear SEO title including duration or destination keywords.',
+      });
+      metadataDeficits += 12;
+    }
+    if (!desc) {
+      issues.push({
+        id: pkg._id,
+        itemType: 'package',
+        module: 'Tour Packages',
+        moduleRoute: 'packages',
+        title: pkg.title || 'Untitled Package',
+        slug: pkg.slug,
+        category: 'metadata',
+        severity: 'warning',
+        field: 'seo.metaDescription',
+        message: 'Tour Package is missing Meta Description',
+        recommendation: 'Summarize trip duration and highlights in 120-155 characters.',
+      });
+      metadataDeficits += 8;
+    }
+  });
+
   // 5. Media Accessibility (Missing Alt Text)
   mediaList.forEach((m) => {
     if (!m.altText || m.altText.trim() === '') {
@@ -523,7 +606,7 @@ export async function runFullSeoAudit(userId = null) {
   });
 
   // Calculate Sub-Scores (0 to 100)
-  const totalCoreItems = Math.max(1, pages.length + services.length + blogs.length);
+  const totalCoreItems = Math.max(1, pages.length + services.length + destinations.length + visiblePackages.length + blogs.length);
   const totalMediaItems = Math.max(1, mediaList.length);
 
   const metadataScore = Math.max(10, Math.min(100, Math.round(100 - (metadataDeficits / totalCoreItems) * 4)));
@@ -554,6 +637,14 @@ export async function runFullSeoAudit(userId = null) {
       total: services.length,
       issues: issues.filter((i) => i.module === 'Services').length,
     },
+    destinations: {
+      total: destinations.length,
+      issues: issues.filter((i) => i.module === 'Destinations').length,
+    },
+    packages: {
+      total: visiblePackages.length,
+      issues: issues.filter((i) => i.module === 'Tour Packages').length,
+    },
     blogs: {
       total: blogs.length,
       issues: issues.filter((i) => i.module === 'Blog').length,
@@ -564,13 +655,15 @@ export async function runFullSeoAudit(userId = null) {
     },
   };
 
+  const totalTrackedItems = pages.length + services.length + destinations.length + visiblePackages.length + blogs.length + mediaList.length;
+
   // Persist audit snapshot in SeoAuditLog
   const auditLog = await SeoAuditLog.create({
     overallScore,
     metadataScore,
     accessibilityScore,
     technicalScore,
-    totalItems: pages.length + services.length + blogs.length + mediaList.length,
+    totalItems: totalTrackedItems,
     totalIssues: issues.length,
     criticalErrors,
     warnings,
@@ -595,7 +688,7 @@ export async function runFullSeoAudit(userId = null) {
     indexabilityStatus,
     lastAuditAt: auditLog.createdAt,
     lastAuditTimestamp: auditLog.createdAt,
-    totalItems: pages.length + services.length + blogs.length + mediaList.length,
+    totalItems: totalTrackedItems,
     totalIssues: issues.length,
     errorsCount: criticalErrors,
     criticalErrors,

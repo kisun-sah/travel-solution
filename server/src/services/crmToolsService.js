@@ -7,6 +7,9 @@ import { Technology } from '../models/Technology.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Page } from '../models/Page.js';
 import { Service } from '../models/Service.js';
+import { Destination } from '../models/Destination.js';
+import { TravelPackage } from '../models/TravelPackage.js';
+import { PackageCategory } from '../models/PackageCategory.js';
 import { Slider } from '../models/Slider.js';
 import { Popup } from '../models/Popup.js';
 import { FAQ } from '../models/FAQ.js';
@@ -33,6 +36,76 @@ export async function userHasPermission(user, requiredPerm) {
 }
 
 export const MODULE_DEFINITIONS = {
+  destination: {
+    label: 'Destinations',
+    model: Destination,
+    baseFilter: { isDeleted: false },
+    readPerm: 'destinations:read',
+    createPerm: 'destinations:create',
+    updatePerm: 'destinations:update',
+    deletePerm: 'destinations:delete',
+    selectFields: 'title slug country region city status featured featuredImage updatedAt seo',
+    requiredFields: ['title', 'country'],
+    schemaFields: [
+      'title',
+      'slug',
+      'shortDescription',
+      'content',
+      'country',
+      'region',
+      'city',
+      'mapUrl',
+      'bestSeason',
+      'climateNotes',
+      'travelTips',
+      'highlights',
+      'featuredImage',
+      'gallery',
+      'status',
+      'featured',
+      'order',
+      'seo',
+    ],
+  },
+  package: {
+    label: 'Tour Packages',
+    model: TravelPackage,
+    baseFilter: { isDeleted: false },
+    readPerm: 'packages:read',
+    createPerm: 'packages:create',
+    updatePerm: 'packages:update',
+    deletePerm: 'packages:delete',
+    selectFields:
+      'title slug category tripStyle primaryDestination durationDays durationNights startingPrice currency difficulty status isFeatured featuredImage updatedAt seo',
+    requiredFields: ['title', 'primaryDestination'],
+    schemaFields: [
+      'title',
+      'slug',
+      'shortDescription',
+      'fullDescription',
+      'category',
+      'tripStyle',
+      'primaryDestination',
+      'durationDays',
+      'durationNights',
+      'startingPrice',
+      'currency',
+      'priceUnit',
+      'difficulty',
+      'highlights',
+      'itinerary',
+      'inclusions',
+      'exclusions',
+      'departureInfo',
+      'featuredImage',
+      'gallery',
+      'faqs',
+      'status',
+      'isFeatured',
+      'order',
+      'seo',
+    ],
+  },
   project: {
     label: 'Projects',
     model: PortfolioItem,
@@ -365,6 +438,20 @@ export async function getModuleSchema(user, moduleKey) {
     referenceData.categories = await BlogPost.distinct('category', { isDeleted: false });
   } else if (moduleKey === 'service') {
     referenceData.categories = await Service.distinct('category', { isDeleted: false });
+  } else if (moduleKey === 'destination') {
+    const [countries, regions] = await Promise.all([
+      Destination.distinct('country', { isDeleted: false }),
+      Destination.distinct('region', { isDeleted: false }),
+    ]);
+    referenceData.countries = countries.filter(Boolean);
+    referenceData.regions = regions.filter(Boolean);
+  } else if (moduleKey === 'package') {
+    const [categories, destinations] = await Promise.all([
+      PackageCategory.find({ status: 'active', isDeleted: false }).select('name slug').sort({ order: 1 }).lean(),
+      Destination.find({ isDeleted: false }).select('_id title slug country status').sort({ title: 1 }).lean(),
+    ]);
+    referenceData.categories = categories.map((c) => c.name);
+    referenceData.destinations = destinations;
   }
 
   return {

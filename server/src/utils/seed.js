@@ -50,6 +50,14 @@ export async function seedDatabase() {
         'services:create',
         'services:update',
         'services:delete',
+        'destinations:read',
+        'destinations:create',
+        'destinations:update',
+        'destinations:delete',
+        'packages:read',
+        'packages:create',
+        'packages:update',
+        'packages:delete',
         'blogs:read',
         'blogs:create',
         'blogs:update',
@@ -103,6 +111,12 @@ export async function seedDatabase() {
         'services:read',
         'services:create',
         'services:update',
+        'destinations:read',
+        'destinations:create',
+        'destinations:update',
+        'packages:read',
+        'packages:create',
+        'packages:update',
         'blogs:read',
         'blogs:create',
         'blogs:update',
@@ -132,6 +146,8 @@ export async function seedDatabase() {
         'dashboard:read',
         'pages:read',
         'services:read',
+        'destinations:read',
+        'packages:read',
         'blogs:read',
         'contacts:read',
         'careers:read',
@@ -144,7 +160,16 @@ export async function seedDatabase() {
   ];
 
   for (const r of roles) {
-    await Role.findOneAndUpdate({ key: r.key }, r, { upsert: true, new: true });
+    const existing = await Role.findOne({ key: r.key });
+    if (!existing) {
+      await Role.create(r);
+    } else if (Array.isArray(r.permissions) && r.permissions.length > 0) {
+      // Idempotently add new permissions without overwriting custom role assignments or descriptions
+      await Role.updateOne(
+        { _id: existing._id },
+        { $addToSet: { permissions: { $each: r.permissions } } }
+      );
+    }
   }
   console.log('[Seeder] RBAC Roles configured.');
 
@@ -163,29 +188,25 @@ export async function seedDatabase() {
     console.log(`[Seeder] Created default Super Admin: ${adminEmail} (password: Admin@123456)`);
   }
 
-  // 3. Global Site Settings
+  // 3. Global Site Settings (only initialize if absent — never overwrite client settings)
   let settings = await SiteSettings.findOne({ key: 'global' });
   if (!settings) {
     settings = await SiteSettings.create({
       key: 'global',
-      siteName: 'Apex Enterprise Solutions',
-      siteTagline: 'Engineering Next-Generation Digital Experiences',
-      primaryColor: '#3B66D4',
-      secondaryColor: '#06B6D4',
+      siteName: 'Travel CMS',
+      siteTagline: 'Curated Destinations & Guided Journeys',
+      primaryColor: '#0D9488',
+      secondaryColor: '#0EA5E9',
       fontFamily: 'Inter',
-      contactEmail: 'contact@apexsolutions.io',
-      contactPhone: '+1 (800) 555-0199',
-      address: '500 Howard Street, Suite 1200, San Francisco, CA 94105',
-      socialLinks: {
-        twitter: 'https://twitter.com/apexsolutions',
-        linkedin: 'https://linkedin.com/company/apex-solutions',
-        github: 'https://github.com/apex-solutions',
-      },
-      footerDescription: 'Modern corporate content administration, digital media management, and enterprise API layer.',
-      copyrightText: `© ${new Date().getFullYear()} Apex Enterprise Solutions. All rights reserved.`,
+      contactEmail: '',
+      contactPhone: '',
+      address: '',
+      socialLinks: {},
+      footerDescription: 'Configure your travel agency brand details, contact phone, and address in Admin → Settings.',
+      copyrightText: `© ${new Date().getFullYear()} Travel CMS. All rights reserved.`,
       seoDefaults: {
-        metaTitle: 'Apex Enterprise Solutions — Scalable Digital Cloud Platforms',
-        metaDescription: 'Leading enterprise solutions provider offering scalable cloud architecture, AI engineering, and web development.',
+        metaTitle: 'Travel CMS — Destinations & Tour Packages',
+        metaDescription: 'Explore curated travel destinations and tour packages.',
         robots: 'index, follow',
       },
       updatedBy: adminUser._id,
@@ -193,7 +214,7 @@ export async function seedDatabase() {
     console.log('[Seeder] Global Site Settings created.');
   }
 
-  // 4. Navigation Menus
+  // 4. Navigation Menus (travel-focused defaults when uninitialized)
   const existingNav = await NavigationMenu.findOne({ location: 'header' });
   if (!existingNav) {
     await NavigationMenu.create({
@@ -201,25 +222,32 @@ export async function seedDatabase() {
       title: 'Primary Header Navigation',
       items: [
         { label: 'Home', url: '/', order: 0, target: '_self' },
-        { label: 'Services', url: '/services', order: 1, target: '_self' },
-        { label: 'About Us', url: '/about-us', order: 2, target: '_self' },
-        { label: 'Insights & Blog', url: '/blog', order: 3, target: '_self' },
-        { label: 'Contact', url: '/contact', order: 4, target: '_self' },
+        { label: 'Destinations', url: '/destinations', order: 1, target: '_self' },
+        { label: 'Tour Packages', url: '/packages', order: 2, target: '_self' },
+        { label: 'Travel Guides', url: '/blog', order: 3, target: '_self' },
+        { label: 'Gallery', url: '/gallery', order: 4, target: '_self' },
+        { label: 'About', url: '/about', order: 5, target: '_self' },
+        { label: 'Plan a Trip', url: '/contact', order: 6, target: '_self' },
       ],
     });
     await NavigationMenu.create({
       location: 'footer_col_1',
-      title: 'Company',
+      title: 'Explore',
       items: [
-        { label: 'About Company', url: '/about-us', order: 0, target: '_self' },
-        { label: 'Leadership Team', url: '/team', order: 1, target: '_self' },
-        { label: 'Partner Network', url: '/partners', order: 2, target: '_self' },
+        { label: 'Destinations', url: '/destinations', order: 0, target: '_self' },
+        { label: 'Tour Packages', url: '/packages', order: 1, target: '_self' },
+        { label: 'Travel Guides', url: '/blog', order: 2, target: '_self' },
+        { label: 'Gallery', url: '/gallery', order: 3, target: '_self' },
+        { label: 'About', url: '/about', order: 4, target: '_self' },
       ],
     });
     console.log('[Seeder] Navigation Menus seeded.');
   }
 
-  // 5. Seed Starter Content if empty
+  // 5. Agency starter content is intentionally disabled by default so IT services/products
+  //    never reappear as travel content on server restart.
+  //    Use `node server/src/utils/seedTravelDemo.js` in development for clearly labeled sample data.
+  if (process.env.SEED_LEGACY_AGENCY_DEMO === 'true') {
   const pageCount = await Page.countDocuments();
   if (pageCount === 0) {
     await Page.create([
@@ -608,6 +636,7 @@ export async function seedDatabase() {
     }
 
     console.log('[Seeder] Initial starter content seeded successfully.');
+  }
   }
 
   console.log('[Seeder] Database initialization complete!');

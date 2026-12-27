@@ -1,6 +1,8 @@
 import { Page } from '../models/Page.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Service } from '../models/Service.js';
+import { Destination } from '../models/Destination.js';
+import { TravelPackage } from '../models/TravelPackage.js';
 import { PortfolioItem } from '../models/PortfolioItem.js';
 import { Redirect } from '../models/Redirect.js';
 import { SiteSettings } from '../models/SiteSettings.js';
@@ -529,16 +531,20 @@ export async function generateSitemapXml(req, res, next) {
     const activeRedirects = await Redirect.find({ isActive: true }).select('sourcePath').lean();
     const redirectSources = new Set(activeRedirects.map((r) => r.sourcePath));
 
-    const [pages, blogs, services, products] = await Promise.all([
+    const [pages, blogs, services, destinations, packages, products] = await Promise.all([
       Page.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
       BlogPost.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
       Service.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
+      Destination.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo'),
+      TravelPackage.find({ status: 'published', isDeleted: false }).select('slug updatedAt seo primaryDestination'),
       PortfolioItem.find({
         itemType: 'product',
         status: { $in: ['published', 'live', 'completed'] },
         $or: [{ internalVisibility: 'public' }, { internalVisibility: { $exists: false } }],
       }).select('slug updatedAt seo'),
     ]);
+
+    const publishedDestinationIdSet = new Set(destinations.map((d) => String(d._id)));
 
     const urlEntries = new Map(); // loc -> { loc, lastmod, changefreq, priority }
 
@@ -583,6 +589,43 @@ export async function generateSitemapXml(req, res, next) {
         lastmod: (s.updatedAt || new Date()).toISOString().split('T')[0],
         changefreq: 'weekly',
         priority: '0.8',
+      });
+    });
+
+    // Destinations (exclude noindex & redirects)
+    destinations.forEach((d) => {
+      const path = `/destinations/${d.slug}`;
+      if (d.seo?.robots?.includes('noindex')) return;
+      if (redirectSources.has(path)) return;
+
+      const loc = d.seo?.canonicalUrl && d.seo.canonicalUrl.startsWith('http')
+        ? d.seo.canonicalUrl
+        : `${cleanBaseUrl}${path}`;
+
+      urlEntries.set(loc, {
+        loc,
+        lastmod: (d.updatedAt || new Date()).toISOString().split('T')[0],
+        changefreq: 'weekly',
+        priority: '0.9',
+      });
+    });
+
+    // Travel Packages (only where primaryDestination is also published; exclude noindex & redirects)
+    packages.forEach((pkg) => {
+      if (!pkg.primaryDestination || !publishedDestinationIdSet.has(String(pkg.primaryDestination))) return;
+      const path = `/packages/${pkg.slug}`;
+      if (pkg.seo?.robots?.includes('noindex')) return;
+      if (redirectSources.has(path)) return;
+
+      const loc = pkg.seo?.canonicalUrl && pkg.seo.canonicalUrl.startsWith('http')
+        ? pkg.seo.canonicalUrl
+        : `${cleanBaseUrl}${path}`;
+
+      urlEntries.set(loc, {
+        loc,
+        lastmod: (pkg.updatedAt || new Date()).toISOString().split('T')[0],
+        changefreq: 'weekly',
+        priority: '0.9',
       });
     });
 

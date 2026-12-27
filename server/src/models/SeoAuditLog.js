@@ -49,6 +49,8 @@ const seoAuditLogSchema = new mongoose.Schema(
     breakdown: {
       pages: { total: Number, issues: Number },
       services: { total: Number, issues: Number },
+      destinations: { total: Number, issues: Number },
+      packages: { total: Number, issues: Number },
       blogs: { total: Number, issues: Number },
       media: { total: Number, issues: Number },
     },

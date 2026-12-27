@@ -41,12 +41,12 @@ export default function Footer() {
 
   const footerPages = Array.isArray(pages)
     ? pages
-        .filter((p) => (!p.status || p.status === 'published') && p.placement?.showInFooter)
-        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-        .map((p) => ({
-          label: p.title,
-          url: `/${p.slug.replace(/^\//, '')}`,
-        }))
+      .filter((p) => (!p.status || p.status === 'published') && p.placement?.showInFooter)
+      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+      .map((p) => ({
+        label: p.title,
+        url: `/${p.slug.replace(/^\//, '')}`,
+      }))
     : [];
 
   const defaultQuickLinks = [

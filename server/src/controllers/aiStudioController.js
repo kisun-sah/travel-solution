@@ -235,7 +235,7 @@ export async function sendAssistantMessage(req, res, next) {
     }
 
     const CRUD_MODULES = [
-      'project', 'product', 'blog', 'slider', 'popup', 'faq',
+      'destination', 'package', 'project', 'product', 'blog', 'slider', 'popup', 'faq',
       'gallery', 'testimonial', 'team', 'partner', 'career', 'page', 'service',
     ];
     let pendingAction = null;

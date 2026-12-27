@@ -1,6 +1,8 @@
 import { Page } from '../models/Page.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Service } from '../models/Service.js';
+import { Destination } from '../models/Destination.js';
+import { TravelPackage } from '../models/TravelPackage.js';
 import { ContactSubmission } from '../models/ContactSubmission.js';
 import { Slider } from '../models/Slider.js';
 import { MediaAsset } from '../models/MediaAsset.js';
@@ -39,6 +41,11 @@ export async function getDashboardStats(req, res, next) {
       publishedBlogs,
       totalServices,
       activeServices,
+      totalDestinations,
+      publishedDestinations,
+      totalPackages,
+      publishedPackages,
+      draftPackages,
       totalProjects,
       liveProjects,
       draftProjects,
@@ -72,6 +79,11 @@ export async function getDashboardStats(req, res, next) {
       BlogPost.countDocuments({ status: 'published', isDeleted: false }),
       Service.countDocuments({ isDeleted: false }),
       Service.countDocuments({ status: 'published', isDeleted: false }),
+      Destination.countDocuments({ isDeleted: false }),
+      Destination.countDocuments({ status: 'published', isDeleted: false }),
+      TravelPackage.countDocuments({ isDeleted: false }),
+      TravelPackage.countDocuments({ status: 'published', isDeleted: false }),
+      TravelPackage.countDocuments({ status: 'draft', isDeleted: false }),
       PortfolioItem.countDocuments({ itemType: 'project' }),
       PortfolioItem.countDocuments({ itemType: 'project', status: { $in: ['live', 'published', 'completed'] } }),
       PortfolioItem.countDocuments({ itemType: 'project', status: 'draft' }),
@@ -130,15 +142,15 @@ export async function getDashboardStats(req, res, next) {
       });
     }
 
-    const totalPublished = publishedPages + publishedBlogs + activeServices + liveProjects + liveProducts;
-    const totalDrafts = draftPages + (totalBlogs - publishedBlogs) + (totalServices - activeServices) + draftProjects + draftProducts;
+    const totalPublished = publishedPages + publishedBlogs + publishedDestinations + publishedPackages + liveProjects;
+    const totalDrafts = draftPages + (totalBlogs - publishedBlogs) + (totalDestinations - publishedDestinations) + draftPackages + draftProjects;
 
     const rawModuleCounts = [
-      { key: 'projects', label: 'Projects', count: totalProjects, color: '#3B66D4', route: 'projects' },
-      { key: 'products', label: 'Products', count: totalProducts, color: '#7C3AED', route: 'products' },
-      { key: 'blogs', label: 'Blogs', count: totalBlogs, color: '#10B981', route: 'blogs' },
-      { key: 'services', label: 'Services', count: totalServices, color: '#F59E0B', route: 'services' },
+      { key: 'destinations', label: 'Destinations', count: totalDestinations, color: '#0D9488', route: 'destinations' },
+      { key: 'packages', label: 'Tour Packages', count: totalPackages, color: '#3B66D4', route: 'packages' },
+      { key: 'blogs', label: 'Travel Guides', count: totalBlogs, color: '#10B981', route: 'blogs' },
       { key: 'pages', label: 'Pages', count: totalPages, color: '#06B6D4', route: 'pages' },
+      { key: 'projects', label: 'Legacy Projects', count: totalProjects, color: '#7C3AED', route: 'projects' },
       { key: 'media', label: 'Media', count: totalMedia, color: '#64748B', route: 'media' },
     ];
     const grandTotalModules = rawModuleCounts.reduce((acc, m) => acc + m.count, 0) || 1;
@@ -188,6 +200,8 @@ export async function getDashboardStats(req, res, next) {
         summary: {
           pages: { total: totalPages, published: publishedPages, draft: draftPages },
           blogs: { total: totalBlogs, published: publishedBlogs, draft: totalBlogs - publishedBlogs },
+          destinations: { total: totalDestinations, published: publishedDestinations, draft: totalDestinations - publishedDestinations },
+          packages: { total: totalPackages, published: publishedPackages, draft: draftPackages },
           services: { total: totalServices, active: activeServices, draft: totalServices - activeServices },
           projects: { total: totalProjects, published: liveProjects, draft: draftProjects },
           products: { total: totalProducts, published: liveProducts, draft: draftProducts },
@@ -230,6 +244,8 @@ export async function globalCrmSearch(req, res, next) {
     const coreMatches = await searchRecords(req.user, q, 'all');
     const mapped = coreMatches.map((item) => {
       const moduleRouteMap = {
+        destination: 'destinations',
+        package: 'packages',
         project: 'projects',
         product: 'products',
         blog: 'blogs',
@@ -242,11 +258,11 @@ export async function globalCrmSearch(req, res, next) {
         id: item._id,
         moduleKey: item.module,
         title: item.title || item.originalName || 'Untitled',
-        subtitle: item.category || item.slug || item.module,
+        subtitle: item.country || item.category || item.slug || item.module,
         status: item.status || 'active',
         routeKey: moduleRouteMap[item.module] || 'dashboard',
         editRouteKey:
-          ['project', 'product', 'blog', 'service', 'page', 'slider'].includes(item.module)
+          ['destination', 'package', 'project', 'product', 'blog', 'service', 'page', 'slider'].includes(item.module)
             ? `${item.module}s/edit/${item._id}`
             : null,
       };

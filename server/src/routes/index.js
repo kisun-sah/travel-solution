@@ -22,6 +22,8 @@ import careerRoutes from './careerRoutes.js';
 import jobApplicationRoutes from './jobApplicationRoutes.js';
 import galleryRoutes from './galleryRoutes.js';
 import portfolioRoutes from './portfolioRoutes.js';
+import destinationsRoutes from './destinationsRoutes.js';
+import packagesRoutes from './packagesRoutes.js';
 import aiRoutes from './aiRoutes.js';
 import publicRoutes from './publicRoutes.js';
 
@@ -32,6 +34,8 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/pages', pagesRoutes);
 router.use('/services', servicesRoutes);
+router.use('/destinations', destinationsRoutes);
+router.use('/packages', packagesRoutes);
 router.use('/projects-products', portfolioRoutes);
 router.use('/portfolio', portfolioRoutes);
 router.use('/blogs', blogRoutes);

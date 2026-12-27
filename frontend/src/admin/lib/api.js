@@ -1,6 +1,7 @@
 function normalizeOrigin(origin) {
   if (!origin) return '';
   let clean = origin.trim().replace(/\/+$/, '');
+  if (clean.startsWith('/')) return clean;
   if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
     clean = `https://${clean}`;
   }

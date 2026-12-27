@@ -104,7 +104,7 @@ export function CmsProvider({ children }) {
 
     // 4. Site Document Title
     if (data.siteName) {
-      document.title = `${data.siteName} — ${data.siteTagline || 'IT, AI & Web Dev Studio'}`;
+      document.title = `${data.siteName} — ${data.siteTagline || 'Destinations & Tour Packages'}`;
     }
   };
 

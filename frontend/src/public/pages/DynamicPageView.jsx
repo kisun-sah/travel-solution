@@ -3,15 +3,23 @@ import { useParams, Link } from 'react-router-dom';
 import { getPageBySlug } from '../lib/api';
 import BlockRenderer from '../components/blocks/BlockRenderer';
 import SEOHead from '../components/layout/SEOHead';
+import TeamPage from './TeamPage';
+
+const TEAM_SLUG_PATTERN = /^(our[-_]?teams?|teams?|meet[-_]?(our|the)[-_]?team)$/i;
 
 export default function DynamicPageView({ forcedSlug = null }) {
   const { slug: paramSlug } = useParams();
   const slug = forcedSlug || paramSlug;
+  const isTeamSlug = TEAM_SLUG_PATTERN.test(String(slug || '').trim());
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (isTeamSlug) {
+      setLoading(false);
+      return;
+    }
     async function load() {
       try {
         setLoading(true);
@@ -24,7 +32,11 @@ export default function DynamicPageView({ forcedSlug = null }) {
       }
     }
     load();
-  }, [slug]);
+  }, [slug, isTeamSlug]);
+
+  if (isTeamSlug) {
+    return <TeamPage />;
+  }
 
   if (loading) {
     return (

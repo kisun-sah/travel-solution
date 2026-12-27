@@ -31,7 +31,7 @@ function DestinationThumb({ src, alt, country }) {
         </div>
       )}
       {country && (
-        <span className="absolute top-2 left-2 bg-teal-700/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+        <span className="absolute top-2 left-2 bg-brand-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
           {country}
         </span>
       )}
@@ -86,7 +86,7 @@ export default function DestinationMegaMenu({
             {/* Mega Menu Top Header Bar */}
             <div className="flex items-center justify-between pb-5 mb-6 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-brand-secondary animate-pulse" />
                 <h3 className="font-extrabold text-slate-900 text-sm tracking-wider uppercase">
                   Explore Destinations &amp; Regions
                 </h3>
@@ -100,7 +100,7 @@ export default function DestinationMegaMenu({
                 <Link
                   to="/destinations"
                   onClick={handleClose}
-                  className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1.5 transition-colors group"
+                  className="text-xs font-bold text-brand-primary hover:text-brand-secondary flex items-center gap-1.5 transition-colors group"
                 >
                   <span>View All Destinations</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -124,8 +124,8 @@ export default function DestinationMegaMenu({
                         onClick={() => setActiveCountry(country)}
                         className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition-all ${
                           isSelected
-                            ? 'bg-teal-50 text-teal-700 font-bold shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                            ? 'bg-brand-primary/10 text-brand-primary font-bold shadow-xs'
+                            : 'text-slate-600 hover:text-brand-secondary hover:bg-slate-50'
                         }`}
                       >
                         <span className="truncate">{country}</span>
@@ -154,7 +154,7 @@ export default function DestinationMegaMenu({
                     <Link
                       to="/destinations"
                       onClick={handleClose}
-                      className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold text-teal-700 hover:underline"
+                      className="inline-flex items-center gap-1.5 mt-4 text-xs font-bold text-brand-primary hover:text-brand-secondary hover:underline"
                     >
                       <span>Browse Destinations</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -175,7 +175,7 @@ export default function DestinationMegaMenu({
                           country={dest.country}
                         />
 
-                        <h4 className="font-bold text-slate-900 text-xs line-clamp-1 group-hover:text-teal-700 transition-colors">
+                        <h4 className="font-bold text-slate-900 text-xs line-clamp-1 group-hover:text-brand-secondary transition-colors">
                           {dest.title}
                         </h4>
 
@@ -185,7 +185,7 @@ export default function DestinationMegaMenu({
                           </p>
                         )}
 
-                        <div className="mt-auto pt-2 flex items-center text-[10px] font-bold text-teal-700">
+                        <div className="mt-auto pt-2 flex items-center text-[10px] font-bold text-brand-primary group-hover:text-brand-secondary transition-colors">
                           <span>Explore Destination</span>
                           <ArrowRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform" />
                         </div>
@@ -201,8 +201,8 @@ export default function DestinationMegaMenu({
                   showFilterColumn ? 'md:col-span-3 lg:col-span-3' : 'md:col-span-4 lg:col-span-3'
                 }`}
               >
-                <div className="h-full rounded-2xl p-5 text-white flex flex-col justify-between shadow-lg relative overflow-hidden bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900">
-                  <div className="absolute -right-12 -top-12 w-36 h-36 rounded-full blur-2xl opacity-35 pointer-events-none bg-cyan-400" />
+                <div className="h-full rounded-2xl p-5 text-white flex flex-col justify-between shadow-lg relative overflow-hidden bg-gradient-to-br from-brand-primary via-brand-primary to-slate-900">
+                  <div className="absolute -right-12 -top-12 w-36 h-36 rounded-full blur-2xl opacity-35 pointer-events-none bg-brand-secondary" />
 
                   <div className="relative z-10">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-3 text-white bg-white/15">
@@ -235,7 +235,7 @@ export default function DestinationMegaMenu({
                     <Link
                       to="/contact"
                       onClick={handleClose}
-                      className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 transition-colors text-xs font-bold flex items-center justify-center gap-2 shadow-md text-white text-center"
+                      className="w-full py-2.5 px-4 rounded-xl bg-brand-secondary hover:opacity-90 transition-all text-xs font-bold flex items-center justify-center gap-2 shadow-md text-white text-center"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       <span>Plan a Custom Trip</span>

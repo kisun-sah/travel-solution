@@ -9,15 +9,15 @@ export default function NotFoundPage() {
   return (
     <>
       <SEOHead
-        title="404 — Page Not Found | KBR Digital"
+        title="404 — Page Not Found"
         description="The page you are looking for does not exist or has been moved."
       />
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-24 text-center bg-[#F8FAFC]">
-        <div className="w-20 h-20 rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6 shadow-sm border border-blue-100">
+        <div className="w-20 h-20 rounded-3xl bg-brand-primary/10 text-brand-primary flex items-center justify-center mb-6 shadow-sm border border-brand-primary/20">
           <Compass className="w-10 h-10 animate-pulse" />
         </div>
 
-        <span className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-2">
+        <span className="text-xs font-bold text-brand-primary uppercase tracking-widest mb-2">
           Error 404
         </span>
 
@@ -41,7 +41,7 @@ export default function NotFoundPage() {
 
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-all shadow-md shadow-blue-500/20"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-primary hover:bg-brand-secondary text-white font-semibold text-xs transition-all shadow-md"
           >
             <Home className="w-4 h-4" />
             <span>Return to Homepage</span>

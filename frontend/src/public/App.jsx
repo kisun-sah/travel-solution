@@ -21,6 +21,7 @@ const ProductsPage = lazy(() => import('./pages/ProductsPage'));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const TeamPage = lazy(() => import('./pages/TeamPage'));
 const WebsitePackagesPage = lazy(() => import('./pages/WebsitePackagesPage'));
 const DynamicPageView = lazy(() => import('./pages/DynamicPageView'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -85,10 +86,16 @@ export default function App() {
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:slug" element={<ProductDetailPage />} />
 
-            {/* Contact, About, Packages */}
+            {/* Contact, About, Team, Packages */}
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/about-us" element={<AboutPage />} />
+            <Route path="/our-team" element={<TeamPage />} />
+            <Route path="/our-teams" element={<TeamPage />} />
+            <Route path="/team" element={<TeamPage />} />
+            <Route path="/teams" element={<TeamPage />} />
+            <Route path="/meet-the-team" element={<TeamPage />} />
+            <Route path="/meet-our-team" element={<TeamPage />} />
             <Route path="/website-packages" element={<WebsitePackagesPage />} />
 
             {/* Dynamic CMS Page Routes */}

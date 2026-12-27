@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getDestinations } from '../lib/api';
+import { getDestinations, resolveMediaUrl } from '../lib/api';
 import SEOHead from '../components/layout/SEOHead';
 import { MapPin, Search, Calendar, Compass, ArrowRight, Package } from 'lucide-react';
 
@@ -87,7 +87,7 @@ export default function DestinationsPage() {
               <Link key={dest._id} to={`/destinations/${dest.slug}`} className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col">
                 <div className="relative h-56 bg-slate-100 overflow-hidden">
                   {dest.featuredImage ? (
-                    <img src={dest.featuredImage} alt={dest.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={resolveMediaUrl(dest.featuredImage)} alt={dest.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-50 to-slate-100 text-teal-600"><MapPin className="w-10 h-10" /></div>
                   )}

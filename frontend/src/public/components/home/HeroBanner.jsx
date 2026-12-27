@@ -72,7 +72,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
   // =========================================================================
   if (loading && sliders.length === 0) {
     return (
-      <section className="relative w-full h-[90vh] min-h-[640px] bg-slate-900 flex items-center justify-center overflow-hidden">
+      <section className="relative w-full h-[100vh] min-h-[680px] bg-slate-900 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 animate-pulse" />
         <div className="relative z-10 flex flex-col items-center gap-3 text-white/70">
           <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -108,7 +108,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
   if (isVideoMode) {
     return (
       <section className="relative w-full overflow-hidden bg-slate-900">
-        <div className="relative w-full min-h-[580px] sm:min-h-[640px] md:h-[90vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
+        <div className="relative w-full min-h-[640px] sm:min-h-[700px] md:h-[100vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
           <div className="absolute inset-0 z-0 overflow-hidden">
             {!videoError ? (
               <video
@@ -138,7 +138,9 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                 <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]" />
               </div>
             )}
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[0.5px]" />
+            <div className="absolute inset-0 bg-black/35 backdrop-blur-[0.5px]" />
+            {/* Soft white smoke fade at bottom edge for seamless floating search bar */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-44 lg:h-52 bg-gradient-to-t from-white via-white/70 to-transparent z-[2]" />
           </div>
 
           {activeSlide && (
@@ -162,8 +164,8 @@ export default function HeroBanner({ sliders = [], loading = false }) {
               {activeSlide.ctaText && (
                 <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
                   <Link
-                    to={activeSlide.ctaLink || '/services'}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-7 py-3.5 rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-2 text-sm sm:text-base transition-transform hover:scale-105 active:scale-95"
+                    to={activeSlide.ctaLink || '/destinations'}
+                    className="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-7 py-3.5 rounded-full shadow-lg flex items-center gap-2 text-sm sm:text-base transition-all hover:scale-105 active:scale-95"
                   >
                     <span>{activeSlide.ctaText}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -195,7 +197,7 @@ export default function HeroBanner({ sliders = [], loading = false }) {
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        <div className="relative w-full min-h-[580px] sm:min-h-[640px] md:h-[90vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
+        <div className="relative w-full min-h-[640px] sm:min-h-[700px] md:h-[100vh] py-32 sm:py-36 md:py-0 flex items-center justify-center">
           <div className="absolute inset-0 z-0 overflow-hidden">
             {imageSlides.map((slide, idx) => (
               <div
@@ -209,9 +211,11 @@ export default function HeroBanner({ sliders = [], loading = false }) {
                   alt={slide.title || 'Hero Banner'}
                   className="w-full h-full object-cover transform scale-105 transition-transform duration-1000 ease-out"
                 />
-                <div className="absolute inset-0 bg-black/45" />
+                <div className="absolute inset-0 bg-black/40" />
               </div>
             ))}
+            {/* Soft white smoke fade at bottom edge for seamless floating search bar */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-44 lg:h-52 bg-gradient-to-t from-white via-white/70 to-transparent z-[11]" />
 
             {imageSlides.length > 1 && (
               <>
@@ -271,8 +275,8 @@ export default function HeroBanner({ sliders = [], loading = false }) {
               {activeSlide.ctaText && (
                 <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
                   <Link
-                    to={activeSlide.ctaLink || '/services'}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-7 py-3.5 rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-2 text-sm sm:text-base transition-transform hover:scale-105 active:scale-95"
+                    to={activeSlide.ctaLink || '/destinations'}
+                    className="bg-brand-primary hover:bg-brand-secondary text-white font-bold px-7 py-3.5 rounded-full shadow-lg flex items-center gap-2 text-sm sm:text-base transition-all hover:scale-105 active:scale-95"
                   >
                     <span>{activeSlide.ctaText}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -286,136 +290,39 @@ export default function HeroBanner({ sliders = [], loading = false }) {
     );
   }
 
-  // =========================================================================
-  // CASE C: LIGHT THEME AGENCY HERO (Matches Reference Image media_1794930772884_e06a2e4a.jpg)
-  // =========================================================================
-  const headline = 'Grow Your Business with AI-Powered Digital Marketing';
-  const subtitle =
-    'Smart strategies. Powerful technology. Real results. Let’s build your digital success together.';
-  const badgeText = 'NEXT-GEN DIGITAL SOLUTIONS';
-
+  // CASE C: CLEAN TRAVEL HERO FALLBACK (when no active CMS sliders exist)
   return (
-    <section className="relative w-full pt-32 pb-16 sm:pb-20 lg:pt-36 lg:pb-28 bg-gradient-to-b from-[#F8FAFC] via-[#EFF6FF]/40 to-[#FFFFFF] text-slate-900 overflow-hidden border-b border-slate-200">
-      {/* Soft Ambient Radial Lighting */}
-      <div className="absolute top-1/4 left-1/3 w-[600px] h-[300px] bg-blue-100/60 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute top-10 right-10 w-96 h-96 bg-cyan-100/50 rounded-full blur-[110px] pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* ================= LEFT COLUMN: HERO INFORMATION ================= */}
-          <div className="lg:col-span-6 space-y-6 text-left">
-            <FadeUp delay={0.05}>
-              {/* Next-Gen Badge */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-600 text-xs font-bold tracking-widest uppercase shadow-sm mb-4">
-                <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-                <span>{badgeText}</span>
-              </div>
-
-              {/* Powerful Professional Headline */}
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#172554] tracking-tight leading-[1.15]">
-                Grow Your Business with{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500">
-                  AI-Powered
-                </span>{' '}
-                Digital Marketing
-              </h1>
-            </FadeUp>
-
-            {/* Subtitle */}
-            <FadeUp delay={0.15}>
-              <p className="text-base sm:text-lg text-[#64748B] leading-relaxed max-w-xl">
-                {subtitle}
-              </p>
-            </FadeUp>
-
-            {/* Action Buttons */}
-            <FadeUp delay={0.25}>
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/services"
-                  className="px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-blue-500/25 transition-transform hover:scale-105 active:scale-95 inline-flex items-center gap-2"
-                >
-                  <span>Explore Our Services</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  to="/contact"
-                  className="px-7 py-4 rounded-full bg-white hover:bg-slate-50 text-[#172554] border border-slate-200/90 font-bold text-sm sm:text-base shadow-sm transition-all hover:scale-105 active:scale-95 inline-flex items-center gap-2.5"
-                >
-                  <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <Play className="w-3 h-3 fill-current ml-0.5" />
-                  </div>
-                  <span>Get a Free Consultation</span>
-                </Link>
-              </div>
-            </FadeUp>
-
-            {/* Trust highlights */}
-            <FadeUp delay={0.35}>
-              <div className="pt-4 flex items-center flex-wrap gap-6 text-xs text-slate-500 font-medium">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>Verified ROI Strategy</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>AI Automated Delivery</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>100% Dynamic CMS Control</span>
-                </div>
-              </div>
-            </FadeUp>
+    <section className="relative w-full min-h-[72vh] pt-36 pb-24 bg-gradient-to-br from-slate-900 via-brand-primary to-slate-950 text-white flex items-center overflow-hidden">
+      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        <FadeUp delay={0.05}>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+            Discover Destinations &amp; Thoughtfully Planned Journeys
+          </h1>
+        </FadeUp>
+        <FadeUp delay={0.12}>
+          <p className="text-base sm:text-lg text-white/85 max-w-2xl mx-auto leading-relaxed">
+            Browse curated tour packages, explore destination guides, and send an enquiry to plan your next trip.
+          </p>
+        </FadeUp>
+        <FadeUp delay={0.2}>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              to="/destinations"
+              className="px-7 py-3.5 rounded-full bg-white text-brand-primary hover:bg-brand-secondary hover:text-white font-bold text-sm shadow-lg transition-colors inline-flex items-center gap-2"
+            >
+              <span>Explore Destinations</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/tour-packages"
+              className="px-7 py-3.5 rounded-full border border-white/40 text-white hover:bg-brand-secondary hover:border-brand-secondary font-bold text-sm transition-colors"
+            >
+              Browse Tour Packages
+            </Link>
           </div>
-
-          {/* ================= RIGHT COLUMN: 3D TECHNOLOGY VISUAL ================= */}
-          <div className="lg:col-span-6 relative flex justify-center">
-            <ScaleIn delay={0.2} className="relative w-full max-w-lg">
-              {/* Main 3D Laptop with Holographic AI Visual */}
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
-                <img
-                  src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80"
-                  alt="AI Technology & Analytics Dashboard"
-                  className="w-full h-[280px] sm:h-[380px] lg:h-[420px] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/30 via-transparent to-cyan-500/10" />
-
-                {/* Floating Telemetry Badge 1: AI Brain Automation */}
-                <div className="absolute top-3 left-3 sm:top-5 sm:left-5 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 border border-slate-200/90 shadow-xl flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
-                  <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-                    <Bot className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                      Neural Engine
-                    </div>
-                    <div className="text-xs font-bold text-slate-800">
-                      AI Workflow Active
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating Telemetry Badge 2: Growth Metric */}
-                <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 bg-white/95 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 shadow-xl flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-1.5rem)]">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
-                    <TrendingUp className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-extrabold text-slate-900">
-                      +145% Conversions
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-medium">
-                      Verified Client Growth
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </ScaleIn>
-          </div>
-        </div>
+        </FadeUp>
       </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/70 to-transparent" />
     </section>
   );
 }

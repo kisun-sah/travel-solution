@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCms } from '../../context/CmsContext';
 import { resolveMediaUrl, getDestinations } from '../../lib/api';
@@ -6,17 +6,15 @@ import TopHeaderBar from './TopHeaderBar';
 import DestinationMegaMenu from './DestinationMegaMenu';
 import { Menu, X, ChevronDown, Compass } from 'lucide-react';
 
-const TRAVEL_NAV_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'About Us', to: '/about' },
-  { label: 'Destinations', to: '/destinations', hasMegaMenu: true },
-  { label: 'Tour Packages', to: '/tour-packages' },
-  { label: 'Blogs', to: '/blogs' },
-  { label: 'Events', to: '/events' },
-];
+function resolvePagePath(page) {
+  const slug = String(page?.slug || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+  if (page?.placement?.isHomepage || slug === 'home' || slug === '') return '/';
+  if (slug === 'about-us') return '/about';
+  return `/${slug}`;
+}
 
 export default function Navbar() {
-  const { settings } = useCms();
+  const { settings, pages } = useCms();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(
     () => typeof window !== 'undefined' && window.scrollY > 40
@@ -26,6 +24,39 @@ export default function Navbar() {
   const [destinations, setDestinations] = useState([]);
   const [logoFailed, setLogoFailed] = useState(false);
   const megaTimeoutRef = useRef(null);
+
+  // Build header navigation STRICTLY from Admin CMS Pages with status=published & placement.showInHeader=true
+  const { navLinks, contactCta } = useMemo(() => {
+    const headerPages = (Array.isArray(pages) ? pages : [])
+      .filter(
+        (p) =>
+          p &&
+          !p.isDeleted &&
+          p.status === 'published' &&
+          Boolean(p.placement?.showInHeader)
+      )
+      .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+
+    const links = [];
+    let cta = null;
+
+    headerPages.forEach((p) => {
+      const slug = String(p.slug || '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+      const item = {
+        id: p._id || slug || p.title,
+        label: p.title,
+        to: resolvePagePath(p),
+        hasMegaMenu: slug === 'destinations',
+      };
+      if (slug === 'contact' || slug === 'contact-us') {
+        cta = item;
+      } else {
+        links.push(item);
+      }
+    });
+
+    return { navLinks: links, contactCta: cta };
+  }, [pages]);
 
   useEffect(() => {
     setLogoFailed(false);
@@ -76,7 +107,10 @@ export default function Navbar() {
   };
   const siteName = settings?.siteName || 'Travel Solution';
 
-  const isHomeRoute = location.pathname === '/';
+  const isHomeRoute =
+    location.pathname === '/' ||
+    /^\/tour-packages\/[^/]+$/.test(location.pathname) ||
+    /^\/destinations\/[^/]+$/.test(location.pathname);
   const isTransparent = isHomeRoute && !scrolled && !megaMenuOpen && !mobileOpen;
 
   return (
@@ -109,7 +143,7 @@ export default function Navbar() {
                 className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-300 ${
                   isTransparent
                     ? 'bg-white/15 backdrop-blur-sm text-white border border-white/25'
-                    : 'bg-teal-700 text-white'
+                    : 'bg-brand-primary text-white'
                 }`}
               >
                 <Compass className="w-5 h-5" />
@@ -125,10 +159,10 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-            {TRAVEL_NAV_LINKS.map((item) =>
+            {navLinks.map((item) =>
               item.hasMegaMenu ? (
                 <div
-                  key={item.to}
+                  key={item.id}
                   className="relative"
                   onMouseEnter={openMega}
                   onMouseLeave={closeMegaDelayed}
@@ -140,10 +174,10 @@ export default function Navbar() {
                       isTransparent
                         ? isActive(item.to) || megaMenuOpen
                           ? 'text-white bg-white/20 backdrop-blur-sm'
-                          : 'text-white/90 hover:text-white hover:bg-white/15'
+                          : 'text-white/90 hover:text-brand-secondary hover:bg-white/15'
                         : isActive(item.to) || megaMenuOpen
-                        ? 'text-teal-700 bg-teal-50'
-                        : 'text-slate-700 hover:text-teal-700 hover:bg-slate-50'
+                        ? 'text-brand-primary bg-brand-primary/10'
+                        : 'text-slate-700 hover:text-brand-secondary hover:bg-slate-50'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -156,16 +190,16 @@ export default function Navbar() {
                 </div>
               ) : (
                 <Link
-                  key={item.to}
+                  key={item.id}
                   to={item.to}
                   className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
                     isTransparent
                       ? isActive(item.to)
                         ? 'text-white bg-white/20 backdrop-blur-sm'
-                        : 'text-white/90 hover:text-white hover:bg-white/15'
+                        : 'text-white/90 hover:text-brand-secondary hover:bg-white/15'
                       : isActive(item.to)
-                      ? 'text-teal-700 bg-teal-50'
-                      : 'text-slate-700 hover:text-teal-700 hover:bg-slate-50'
+                      ? 'text-brand-primary bg-brand-primary/10'
+                      : 'text-slate-700 hover:text-brand-secondary hover:bg-slate-50'
                   }`}
                 >
                   {item.label}
@@ -175,24 +209,28 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/contact"
-              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
-            >
-              Contact Us
-            </Link>
-            <button
-              type="button"
-              className={`lg:hidden p-2 rounded-xl border transition-colors ${
-                isTransparent
-                  ? 'border-white/30 text-white hover:bg-white/15'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+            {contactCta && (
+              <Link
+                to={contactCta.to}
+                className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-brand-primary hover:bg-brand-secondary text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
+              >
+                {contactCta.label}
+              </Link>
+            )}
+            {(navLinks.length > 0 || contactCta) && (
+              <button
+                type="button"
+                className={`lg:hidden p-2 rounded-xl border transition-colors ${
+                  isTransparent
+                    ? 'border-white/30 text-white hover:bg-white/15'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-label="Toggle navigation menu"
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -208,25 +246,27 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1 shadow-lg">
-          {TRAVEL_NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
-              key={item.to}
+              key={item.id}
               to={item.to}
               className={`block px-4 py-2.5 rounded-xl text-sm font-semibold ${
                 isActive(item.to)
-                  ? 'bg-teal-50 text-teal-700'
-                  : 'text-slate-700 hover:bg-slate-50'
+                  ? 'bg-brand-primary/10 text-brand-primary'
+                  : 'text-slate-700 hover:text-brand-secondary hover:bg-slate-50'
               }`}
             >
               {item.label}
             </Link>
           ))}
-          <Link
-            to="/contact"
-            className="block mt-3 text-center px-4 py-3 rounded-full bg-teal-700 text-white text-sm font-bold"
-          >
-            Contact Us
-          </Link>
+          {contactCta && (
+            <Link
+              to={contactCta.to}
+              className="block mt-3 text-center px-4 py-3 rounded-full bg-brand-primary hover:bg-brand-secondary transition-colors text-white text-sm font-bold"
+            >
+              {contactCta.label}
+            </Link>
+          )}
         </div>
       )}
     </header>

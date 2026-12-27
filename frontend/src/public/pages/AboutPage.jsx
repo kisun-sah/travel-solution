@@ -5,7 +5,6 @@ import { getPageBySlug, getTeam, resolveMediaUrl } from '../lib/api';
 import { useCms } from '../context/CmsContext';
 import SEOHead from '../components/layout/SEOHead';
 import { FadeUp, ScaleIn, StaggerContainer, StaggerItem } from '../components/common/ScrollReveal';
-import ProfessionalSkillsMarquee from '../components/home/ProfessionalSkillsMarquee';
 import {
   Sparkles,
   Code2,
@@ -156,7 +155,7 @@ export default function AboutPage() {
   // Dynamic SEO from CMS
   const seoTitle =
     cmsPage?.seo?.title ||
-    `${headerTitle} — ${settings?.siteName || 'KBR Digital'}`;
+    `${headerTitle} — ${settings?.siteName || 'Travel Solution'}`;
 
   const seoDescription =
     cmsPage?.seo?.metaDescription ||
@@ -191,7 +190,7 @@ export default function AboutPage() {
           url: typeof window !== 'undefined' ? `${window.location.origin}/about-us` : undefined,
           mainEntity: {
             '@type': 'Organization',
-            name: settings?.siteName || 'KBR Digital',
+            name: settings?.siteName || 'Travel Solution',
             url: typeof window !== 'undefined' ? window.location.origin : undefined,
             logo: resolveMediaUrl(settings?.logo),
             description: seoDescription,
@@ -372,10 +371,6 @@ export default function AboutPage() {
             </p>
           </FadeUp>
 
-          {/* Continuous Infinite Skills Marquee */}
-          <div className="pt-2">
-            <ProfessionalSkillsMarquee />
-          </div>
         </div>
       </section>
 

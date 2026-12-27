@@ -6,6 +6,7 @@
 function normalizeOrigin(origin) {
   if (!origin) return '';
   let clean = origin.trim().replace(/\/+$/, '');
+  if (clean.startsWith('/')) return clean;
   if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
     clean = `https://${clean}`;
   }
@@ -17,12 +18,8 @@ function resolveBackendOrigin() {
     return normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
   }
   if (typeof window !== 'undefined') {
-    if (window.location.hostname === 'kbrdigital.onrender.com') {
-      return 'https://kbr-digital-api.onrender.com';
-    }
-    // If browsing via LAN IP or hostname (e.g. 192.168.18.212:5173), point backend to that same host on port 5000
     if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      return `http://${window.location.hostname}:5000`;
+      return window.location.origin;
     }
   }
   return 'http://localhost:5000';
@@ -32,8 +29,8 @@ function resolvePublicApiBase() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
     return normalizeOrigin(import.meta.env.VITE_API_URL);
   }
-  const origin = resolveBackendOrigin();
-  if (typeof window !== 'undefined' && window.location.hostname === 'kbrdigital.onrender.com') {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) {
+    const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
     return `${origin}/api/v1/public`;
   }
   return '/api/v1/public';

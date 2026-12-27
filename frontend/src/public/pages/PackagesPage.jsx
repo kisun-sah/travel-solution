@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { getPackages } from '../lib/api';
+import { getPackages, resolveMediaUrl } from '../lib/api';
 import { formatDuration, formatPackagePrice } from '../utils/packageHelpers';
 import SEOHead from '../components/layout/SEOHead';
 import { Compass, Search, MapPin, Clock, ArrowRight, RotateCcw } from 'lucide-react';
@@ -124,7 +124,7 @@ export default function PackagesPage() {
                 <Link key={pkg._id} to={`/tour-packages/${pkg.slug}`} className="group bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col">
                   <div className="relative h-52 bg-slate-100 overflow-hidden">
                     {pkg.featuredImage ? (
-                      <img src={pkg.featuredImage} alt={pkg.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={resolveMediaUrl(pkg.featuredImage)} alt={pkg.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-50 to-slate-100 text-teal-600"><Compass className="w-10 h-10" /></div>
                     )}

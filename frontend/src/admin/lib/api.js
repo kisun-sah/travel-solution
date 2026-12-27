@@ -44,15 +44,17 @@ export function resolveMediaUrl(url) {
 function resolveApiBase() {
   if (typeof import.meta !== 'undefined') {
     if (import.meta.env?.VITE_API_URL) {
-      return normalizeOrigin(import.meta.env.VITE_API_URL);
+      const normalized = normalizeOrigin(import.meta.env.VITE_API_URL).replace(/\/public$/, '');
+      if (normalized.endsWith('/api/v1')) return normalized;
+      return `${normalized}/api/v1`;
     }
     if (import.meta.env?.VITE_BACKEND_URL) {
-      const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
+      const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
       return `${origin}/api/v1`;
     }
   }
 
-  // Same-origin /api/v1 proxy default for deployed environments without VITE_API_URL
+  // Same-origin /api/v1 proxy default for local Vite dev proxy or single-origin deployments
   return '/api/v1';
 }
 
@@ -109,6 +111,13 @@ export async function apiRequest(endpoint, options = {}) {
       data = await response.json();
     } else {
       data = await response.text();
+      if (contentType && contentType.includes('text/html')) {
+        const err = new Error(
+          'Backend API returned HTML instead of JSON. Set VITE_BACKEND_URL to your Render backend URL and redeploy this static site.'
+        );
+        err.status = response.status;
+        throw err;
+      }
     }
 
     if (!response.ok) {

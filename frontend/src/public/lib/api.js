@@ -27,10 +27,13 @@ function resolveBackendOrigin() {
 
 function resolvePublicApiBase() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
-    return normalizeOrigin(import.meta.env.VITE_API_URL);
+    const normalized = normalizeOrigin(import.meta.env.VITE_API_URL);
+    if (normalized.endsWith('/api/v1/public')) return normalized;
+    if (normalized.endsWith('/api/v1')) return `${normalized}/public`;
+    return `${normalized}/api/v1/public`;
   }
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) {
-    const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
+    const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
     return `${origin}/api/v1/public`;
   }
   return '/api/v1/public';

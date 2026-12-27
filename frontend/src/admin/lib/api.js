@@ -16,12 +16,8 @@ export function resolveBackendOrigin() {
     return normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
   }
   if (typeof window !== 'undefined') {
-    if (window.location.hostname === 'kbrdigital.onrender.com') {
-      return 'https://kbr-digital-api.onrender.com';
-    }
-    // If browsing via LAN IP or hostname (e.g. 192.168.18.212:5173), point backend to that same host on port 5000
     if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      return `http://${window.location.hostname}:5000`;
+      return window.location.origin;
     }
   }
   return 'http://localhost:5000';
@@ -55,21 +51,7 @@ function resolveApiBase() {
     }
   }
 
-  // Auto-detect production Render deployment hostname
-  if (typeof window !== 'undefined' && window.location.hostname === 'kbrdigital.onrender.com') {
-    return 'https://kbr-digital-api.onrender.com/api/v1';
-  }
-
-  // If browsing via LAN IP (e.g. 192.168.18.212:5173), point directly to backend API on that LAN IP port 5000
-  if (
-    typeof window !== 'undefined' &&
-    window.location.hostname !== 'localhost' &&
-    window.location.hostname !== '127.0.0.1'
-  ) {
-    return `http://${window.location.hostname}:5000/api/v1`;
-  }
-
-  // Local development default (proxied by Vite dev server to localhost:5000)
+  // Same-origin /api/v1 proxy default for deployed environments without VITE_API_URL
   return '/api/v1';
 }
 

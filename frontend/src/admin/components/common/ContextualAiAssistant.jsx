@@ -41,6 +41,40 @@ export function mergeAiFormPatch(prev, patch = {}, { seoMode = 'standard', field
       return;
     }
 
+    if (targetKey === 'highlights' && Array.isArray(value) && Array.isArray(prev.highlights)) {
+      next.highlights = value
+        .map((item, idx) =>
+          typeof item === 'string'
+            ? { title: item.trim(), description: '', order: idx + 1 }
+            : { title: String(item?.title || '').trim(), description: String(item?.description || '').trim(), order: idx + 1 }
+        )
+        .filter((h) => h.title);
+      return;
+    }
+
+    if (targetKey === 'itinerary' && Array.isArray(value) && Array.isArray(prev.itinerary)) {
+      next.itinerary = value
+        .filter((day) => day && (day.title || day.description))
+        .map((day, idx) => ({
+          dayNumber: Number(day.dayNumber) > 0 ? Number(day.dayNumber) : idx + 1,
+          title: String(day.title || `Day ${idx + 1}`).trim(),
+          description: String(day.description || '').trim(),
+          meals: String(day.meals || '').trim(),
+          accommodation: String(day.accommodation || '').trim(),
+        }));
+      return;
+    }
+
+    if ((targetKey === 'inclusions' || targetKey === 'exclusions') && Array.isArray(prev[targetKey])) {
+      next[targetKey] = Array.isArray(value)
+        ? value.map((item) => String(item || '').trim()).filter(Boolean)
+        : String(value || '')
+            .split('\n')
+            .map((item) => item.replace(/^[-•*]\s*/, '').trim())
+            .filter(Boolean);
+      return;
+    }
+
     if (targetKey in prev) {
       next[targetKey] = value;
     }

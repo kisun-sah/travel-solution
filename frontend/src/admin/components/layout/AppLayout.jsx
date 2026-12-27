@@ -17,6 +17,21 @@ const PagesView = lazy(() =>
 const ServicesView = lazy(() =>
   import('../../features/services/ServicesView.jsx').then((m) => ({ default: m.ServicesView }))
 );
+const DestinationsView = lazy(() =>
+  import('../../features/destinations/DestinationsView.jsx').then((m) => ({ default: m.DestinationsView }))
+);
+const DestinationFormView = lazy(() =>
+  import('../../features/destinations/DestinationFormView.jsx').then((m) => ({ default: m.DestinationFormView }))
+);
+const TravelPackagesView = lazy(() =>
+  import('../../features/packages/TravelPackagesView.jsx').then((m) => ({ default: m.TravelPackagesView }))
+);
+const PackageFormView = lazy(() =>
+  import('../../features/packages/PackageFormView.jsx').then((m) => ({ default: m.PackageFormView }))
+);
+const PackageCategoriesView = lazy(() =>
+  import('../../features/packages/PackageCategoriesView.jsx').then((m) => ({ default: m.PackageCategoriesView }))
+);
 const BlogsView = lazy(() =>
   import('../../features/blogs/BlogsView.jsx').then((m) => ({ default: m.BlogsView }))
 );
@@ -131,6 +146,9 @@ const VALID_ROUTES = new Set([
   'popups',
   'pages',
   'services',
+  'destinations',
+  'packages',
+  'package-categories',
   'blogs',
   'gallery',
   'media',
@@ -153,6 +171,8 @@ const NESTED_MODULES = new Set([
   'projects',
   'products',
   'services',
+  'destinations',
+  'packages',
   'blogs',
   'pages',
   'sliders',
@@ -274,6 +294,24 @@ export function AppLayout() {
     if (routeMod === 'blogs' && (routeAction === 'create' || (routeAction === 'edit' && routeId))) {
       return <BlogFormView editId={routeAction === 'edit' ? routeId : null} onNavigate={handleNavigate} />;
     }
+    if (routeMod === 'destinations' && (routeAction === 'create' || (routeAction === 'edit' && routeId))) {
+      return (
+        <DestinationFormView
+          destinationId={routeAction === 'edit' ? routeId : null}
+          onBack={() => handleNavigate('destinations')}
+          onSaved={() => handleNavigate('destinations')}
+        />
+      );
+    }
+    if (routeMod === 'packages' && (routeAction === 'create' || (routeAction === 'edit' && routeId))) {
+      return (
+        <PackageFormView
+          packageId={routeAction === 'edit' ? routeId : null}
+          onBack={() => handleNavigate('packages')}
+          onSaved={() => handleNavigate('packages')}
+        />
+      );
+    }
     if (routeMod === 'services' && (routeAction === 'create' || (routeAction === 'edit' && routeId))) {
       return <ServiceFormView editId={routeAction === 'edit' ? routeId : null} onNavigate={handleNavigate} />;
     }
@@ -361,6 +399,12 @@ export function AppLayout() {
         return <TechnologiesView onNavigate={handleNavigate} />;
       case 'pages':
         return <PagesView onNavigate={handleNavigate} />;
+      case 'destinations':
+        return <DestinationsView onNavigate={handleNavigate} />;
+      case 'packages':
+        return <TravelPackagesView onNavigate={handleNavigate} />;
+      case 'package-categories':
+        return <PackageCategoriesView />;
       case 'services':
         return <ServicesView onNavigate={handleNavigate} />;
       case 'blogs':

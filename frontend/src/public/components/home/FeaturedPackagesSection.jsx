@@ -21,7 +21,7 @@ export default function FeaturedPackagesSection({ packages = [] }) {
             </h2>
           </div>
           <Link
-            to="/packages"
+            to="/tour-packages"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 w-fit"
           >
             All Tour Packages <ArrowRight className="w-3.5 h-3.5" />
@@ -34,7 +34,7 @@ export default function FeaturedPackagesSection({ packages = [] }) {
             return (
               <Link
                 key={pkg._id || pkg.slug}
-                to={`/packages/${pkg.slug}`}
+                to={`/tour-packages/${pkg.slug}`}
                 className="group bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col"
               >
                 <div className="relative h-52 bg-slate-100 overflow-hidden">

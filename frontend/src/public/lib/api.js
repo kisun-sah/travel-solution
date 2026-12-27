@@ -257,3 +257,37 @@ export async function getProductBySlug(slug) {
   const cleanSlug = encodeURIComponent(String(slug || '').trim());
   return fetchPublicJsonWithMeta(`/products/${cleanSlug}`);
 }
+
+// 16. Public Travel Destinations
+export async function getDestinations(params = {}) {
+  const cleanParams = Object.entries(params).reduce((acc, [key, val]) => {
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      acc[key] = String(val).trim();
+    }
+    return acc;
+  }, {});
+  const query = new URLSearchParams(cleanParams).toString();
+  return fetchPublicJsonWithMeta(`/destinations${query ? `?${query}` : ''}`);
+}
+
+export async function getDestinationBySlug(slug) {
+  const cleanSlug = encodeURIComponent(String(slug || '').trim());
+  return fetchPublicJsonWithMeta(`/destinations/${cleanSlug}`);
+}
+
+// 17. Public Tour Packages
+export async function getPackages(params = {}) {
+  const cleanParams = Object.entries(params).reduce((acc, [key, val]) => {
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      acc[key] = String(val).trim();
+    }
+    return acc;
+  }, {});
+  const query = new URLSearchParams(cleanParams).toString();
+  return fetchPublicJsonWithMeta(`/packages${query ? `?${query}` : ''}`);
+}
+
+export async function getPackageBySlug(slug) {
+  const cleanSlug = encodeURIComponent(String(slug || '').trim());
+  return fetchPublicJsonWithMeta(`/packages/${cleanSlug}`);
+}

@@ -185,18 +185,22 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* ================= COLUMN 2: TOP SERVICES ================= */}
+          {/* ================= COLUMN 2: EXPLORE TRAVEL ================= */}
           <div>
             <h4 className="text-sm font-extrabold text-white tracking-wider uppercase mb-5 pb-2 border-b border-white/20 inline-block">
-              Top Services & Solutions
+              Explore Travel
             </h4>
             <ul className="space-y-3 text-xs sm:text-sm">
-              {servicesList.map((item, idx) => (
-                <li key={idx}>
-                  <Link
-                    to={item.url}
-                    className="text-blue-100 hover:text-white hover:underline transition-colors flex items-center gap-1.5"
-                  >
+              {[
+                { label: 'About Us', url: '/about' },
+                { label: 'Destinations', url: '/destinations' },
+                { label: 'Tour Packages', url: '/tour-packages' },
+                { label: 'Blogs', url: '/blogs' },
+                { label: 'Events', url: '/events' },
+                { label: 'Contact Us', url: '/contact' },
+              ].map((item) => (
+                <li key={item.url}>
+                  <Link to={item.url} className="text-blue-100 hover:text-white hover:underline transition-colors flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                     <span>{item.label}</span>
                   </Link>

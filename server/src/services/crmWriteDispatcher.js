@@ -3,6 +3,8 @@ import { PortfolioCategory } from '../models/PortfolioCategory.js';
 import { BlogPost } from '../models/BlogPost.js';
 import { Page } from '../models/Page.js';
 import { Service } from '../models/Service.js';
+import { Destination } from '../models/Destination.js';
+import { TravelPackage } from '../models/TravelPackage.js';
 import { Slider } from '../models/Slider.js';
 import { Popup } from '../models/Popup.js';
 import { FAQ } from '../models/FAQ.js';
@@ -58,7 +60,95 @@ export async function validateAndNormalizeDraft(
   const p = rawPayload && typeof rawPayload === 'object' ? { ...rawPayload } : {};
   let data = {};
 
-  if (moduleKey === 'project' || moduleKey === 'product') {
+  if (moduleKey === 'destination') {
+    const title = String(p.title || '').trim();
+    const slug = slugify(p.slug || title);
+    const status = ['draft', 'published', 'archived'].includes(p.status) ? p.status : 'draft';
+    const featuredImage = String(p.featuredImage ?? fallbackImageUrl ?? '').trim();
+    if (!title) errors.push('Destination title is required.');
+    if (!slug) errors.push('Valid URL slug is required.');
+    if (!isSafeMediaRef(featuredImage)) errors.push('Featured image must be a valid /uploads/ path or http(s) URL.');
+    data = {
+      title,
+      slug,
+      shortDescription: String(p.shortDescription || '').trim(),
+      content: sanitizeRichHtml(p.content || ''),
+      country: String(p.country || '').trim(),
+      region: String(p.region || '').trim(),
+      city: String(p.city || '').trim(),
+      mapUrl: isSafeMediaRef(p.mapUrl) ? String(p.mapUrl || '').trim() : '',
+      bestSeason: String(p.bestSeason || '').trim(),
+      climateNotes: String(p.climateNotes || '').trim(),
+      travelTips: String(p.travelTips || '').trim(),
+      highlights: Array.isArray(p.highlights)
+        ? p.highlights
+            .filter((h) => h && h.title)
+            .slice(0, 12)
+            .map((h, idx) => ({
+              title: String(h.title).trim(),
+              description: String(h.description || '').trim(),
+              order: idx + 1,
+            }))
+        : [],
+      featuredImage,
+      status,
+      featured: Boolean(p.featured),
+      seo: {
+        title: String(p.seo?.title || '').slice(0, 70),
+        metaDescription: String(p.seo?.metaDescription || '').slice(0, 170),
+        robots: String(p.seo?.robots || 'index, follow'),
+      },
+    };
+  } else if (moduleKey === 'package') {
+    const title = String(p.title || '').trim();
+    const slug = slugify(p.slug || title);
+    const status = ['draft', 'published', 'archived'].includes(p.status) ? p.status : 'draft';
+    const featuredImage = String(p.featuredImage ?? fallbackImageUrl ?? '').trim();
+    if (!title) errors.push('Package title is required.');
+    if (!slug) errors.push('Valid URL slug is required.');
+    if (!p.primaryDestination) errors.push('A primary destination ID is required.');
+    if (!isSafeMediaRef(featuredImage)) errors.push('Featured image must be a valid /uploads/ path or http(s) URL.');
+    data = {
+      title,
+      slug,
+      shortDescription: String(p.shortDescription || '').trim(),
+      fullDescription: sanitizeRichHtml(p.fullDescription || ''),
+      category: String(p.category || '').trim(),
+      tripStyle: String(p.tripStyle || '').trim(),
+      primaryDestination: p.primaryDestination || undefined,
+      durationDays: Math.max(1, parseInt(p.durationDays, 10) || 1),
+      durationNights: Math.max(0, parseInt(p.durationNights, 10) || 0),
+      startingPrice: p.startingPrice !== undefined && p.startingPrice !== '' && Number(p.startingPrice) >= 0 ? Number(p.startingPrice) : null,
+      currency: String(p.currency || 'USD').toUpperCase().slice(0, 3),
+      difficulty: ['', 'easy', 'moderate', 'challenging', 'extreme'].includes(p.difficulty) ? p.difficulty : '',
+      highlights: Array.isArray(p.highlights)
+        ? p.highlights
+            .filter((h) => h && h.title)
+            .slice(0, 12)
+            .map((h, idx) => ({
+              title: String(h.title).trim(),
+              description: String(h.description || '').trim(),
+              order: idx + 1,
+            }))
+        : [],
+      inclusions: Array.isArray(p.inclusions) ? p.inclusions.map((i) => String(i || '').trim()).filter(Boolean) : [],
+      exclusions: Array.isArray(p.exclusions) ? p.exclusions.map((i) => String(i || '').trim()).filter(Boolean) : [],
+      faqs: Array.isArray(p.faqs)
+        ? p.faqs
+            .filter((q) => q && q.question && q.answer)
+            .slice(0, 10)
+            .map((q, idx) => ({ question: String(q.question).trim(), answer: String(q.answer).trim(), order: idx + 1 }))
+        : [],
+      featuredImage,
+      status,
+      isFeatured: Boolean(p.isFeatured),
+      seo: {
+        title: String(p.seo?.title || '').slice(0, 70),
+        metaDescription: String(p.seo?.metaDescription || '').slice(0, 170),
+        robots: String(p.seo?.robots || 'index, follow'),
+      },
+    };
+  } else if (moduleKey === 'project' || moduleKey === 'product') {
     const title = String(p.title || '').trim();
     const category = String(p.category || '').trim() || (moduleKey === 'product' ? 'Custom ERP & CRM' : 'Website Development');
     const slug = slugify(p.slug || title);
@@ -84,25 +174,25 @@ export async function validateAndNormalizeDraft(
       isFeatured: Boolean(p.isFeatured),
       features: Array.isArray(p.features)
         ? p.features
-            .filter((f) => f && f.title)
-            .slice(0, 12)
-            .map((f, idx) => ({
-              title: String(f.title).trim(),
-              description: String(f.description || '').trim(),
-              icon: String(f.icon || 'CheckCircle'),
-              order: idx + 1,
-            }))
+          .filter((f) => f && f.title)
+          .slice(0, 12)
+          .map((f, idx) => ({
+            title: String(f.title).trim(),
+            description: String(f.description || '').trim(),
+            icon: String(f.icon || 'CheckCircle'),
+            order: idx + 1,
+          }))
         : [],
       faqs: Array.isArray(p.faqs)
         ? p.faqs
-            .filter((q) => q && q.question && q.answer)
-            .slice(0, 10)
-            .map((q, idx) => ({
-              question: String(q.question).trim(),
-              answer: String(q.answer).trim(),
-              order: idx + 1,
-              isActive: true,
-            }))
+          .filter((q) => q && q.question && q.answer)
+          .slice(0, 10)
+          .map((q, idx) => ({
+            question: String(q.question).trim(),
+            answer: String(q.answer).trim(),
+            order: idx + 1,
+            isActive: true,
+          }))
         : [],
       technicalDetails: p.technicalDetails && typeof p.technicalDetails === 'object' ? p.technicalDetails : {},
       seo: {
@@ -147,9 +237,9 @@ export async function validateAndNormalizeDraft(
       tags: Array.isArray(p.tags)
         ? p.tags.map((t) => String(t).trim()).filter(Boolean)
         : String(p.tags || '')
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean),
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
       status,
       featured: Boolean(p.featured),
       seo: {
@@ -243,17 +333,17 @@ export async function validateAndNormalizeDraft(
     const allowedBlockTypes = ['hero', 'rich_text', 'features', 'cta', 'stats', 'faq', 'testimonials', 'image_gallery', 'spacer'];
     const blocks = Array.isArray(p.blocks)
       ? p.blocks
-          .filter((b) => b && allowedBlockTypes.includes(b.type))
-          .slice(0, 10)
-          .map((b, idx) => ({
-            type: b.type,
-            title: String(b.title || '').trim(),
-            content: sanitizeRichHtml(b.content || ''),
-            mediaUrl: isSafeMediaRef(b.mediaUrl) ? String(b.mediaUrl || '') : '',
-            buttonText: String(b.buttonText || '').trim(),
-            buttonLink: String(b.buttonLink || '').trim(),
-            order: idx + 1,
-          }))
+        .filter((b) => b && allowedBlockTypes.includes(b.type))
+        .slice(0, 10)
+        .map((b, idx) => ({
+          type: b.type,
+          title: String(b.title || '').trim(),
+          content: sanitizeRichHtml(b.content || ''),
+          mediaUrl: isSafeMediaRef(b.mediaUrl) ? String(b.mediaUrl || '') : '',
+          buttonText: String(b.buttonText || '').trim(),
+          buttonLink: String(b.buttonLink || '').trim(),
+          order: idx + 1,
+        }))
       : [];
 
     data = {
@@ -412,6 +502,40 @@ export async function validateAndNormalizeDraft(
 
 function getSchemaTemplate(moduleKey, { category = '', desiredStatus = 'draft', imageUrl = '' } = {}) {
   switch (moduleKey) {
+    case 'destination':
+      return `{
+  "title": "...",
+  "slug": "kebab-case-slug",
+  "country": "...",
+  "region": "...",
+  "city": "...",
+  "shortDescription": "1-2 factual sentences",
+  "content": "<p>Rich HTML overview...</p>",
+  "bestSeason": "...",
+  "climateNotes": "...",
+  "travelTips": "...",
+  "highlights": [{ "title": "...", "description": "..." }],
+  "featuredImage": "${imageUrl || ''}",
+  "status": "draft",
+  "seo": { "title": "<=60 chars", "metaDescription": "<=155 chars" }
+}`;
+    case 'package':
+      return `{
+  "title": "...",
+  "slug": "kebab-case-slug",
+  "category": "${category || ''}",
+  "shortDescription": "1-2 factual sentences",
+  "fullDescription": "<p>Trip overview...</p>",
+  "durationDays": 5,
+  "durationNights": 4,
+  "highlights": [{ "title": "...", "description": "..." }],
+  "inclusions": [],
+  "exclusions": [],
+  "faqs": [{ "question": "...", "answer": "..." }],
+  "featuredImage": "${imageUrl || ''}",
+  "status": "draft",
+  "seo": { "title": "<=60 chars", "metaDescription": "<=155 chars" }
+}`;
     case 'project':
     case 'product':
       return `{
@@ -643,6 +767,16 @@ ${getSchemaTemplate(moduleKey, { category, desiredStatus, imageUrl })}`;
 }
 
 async function persistModuleRecord({ moduleKey, data, isUpdate, targetId, userId, userDisplayName }) {
+  if (moduleKey === 'destination') {
+    return isUpdate
+      ? Destination.findByIdAndUpdate(targetId, { $set: { ...data, updatedBy: userId } }, { new: true, runValidators: true })
+      : Destination.create({ ...data, createdBy: userId, updatedBy: userId });
+  }
+  if (moduleKey === 'package') {
+    return isUpdate
+      ? TravelPackage.findByIdAndUpdate(targetId, { $set: { ...data, updatedBy: userId } }, { new: true, runValidators: true })
+      : TravelPackage.create({ ...data, createdBy: userId, updatedBy: userId });
+  }
   if (moduleKey === 'project' || moduleKey === 'product') {
     const existingCat = await PortfolioCategory.findOne({ name: data.category }).lean();
     if (!existingCat && data.category) {
@@ -651,7 +785,7 @@ async function persistModuleRecord({ moduleKey, data, isUpdate, targetId, userId
         slug: slugify(data.category),
         status: 'active',
         order: 99,
-      }).catch(() => {});
+      }).catch(() => { });
     }
     return isUpdate
       ? PortfolioItem.findByIdAndUpdate(targetId, { $set: data }, { new: true, runValidators: true })
@@ -852,6 +986,8 @@ Return ONLY valid JSON:
 export function detectAssistantCrudIntent(message = '', permittedModules = []) {
   const lower = String(message || '').toLowerCase();
   const aliasRules = [
+    { key: 'destination', words: ['destination', 'destinations', 'country', 'region', 'place'] },
+    { key: 'package', words: ['package', 'packages', 'tour', 'tours', 'itinerary', 'trip'] },
     { key: 'popup', words: ['popup', 'pop-up', 'modal announcement', 'announcement popup'] },
     { key: 'faq', words: ['faq', 'faqs', 'frequently asked', 'question and answer'] },
     { key: 'project', words: ['project', 'projects', 'portfolio'] },
@@ -939,10 +1075,10 @@ export async function executeApprovedDraft({ req, activityLog, editedPayload = n
     candidatePayload._action === 'delete' || activityLog.operation === 'record_delete'
       ? 'delete'
       : candidatePayload._action === 'batch_create' && Array.isArray(candidatePayload.items)
-      ? 'batch_create'
-      : activityLog.targetRecordId
-      ? 'update'
-      : 'create';
+        ? 'batch_create'
+        : activityLog.targetRecordId
+          ? 'update'
+          : 'create';
 
   // --- DELETE APPROVAL PATH ---
   if (actionKind === 'delete') {
@@ -1167,6 +1303,8 @@ export async function executeApprovedDraft({ req, activityLog, editedPayload = n
 }
 
 const MODULE_TRUTHFULNESS_RULES = {
+  destination: 'Generate ONLY factual, neutral travel destination copy grounded in supplied input. NEVER invent visas, fees, safety guarantees, or unverified travel claims.',
+  package: 'Generate ONLY tour details supported by supplied input. NEVER fabricate prices, availability dates, traveler reviews, ratings, or unverified inclusions.',
   project: 'Suggest clear showcase copy grounded in provided project context/image. Do not invent private client financials.',
   product: 'Generate ONLY information supported by the product image or supplied details. NEVER fabricate technical specs, prices, dimensions, or certifications.',
   service: 'Focus on clear benefits, structured HTML features/overview, and accurate SEO copy from supplied service context.',

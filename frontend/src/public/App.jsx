@@ -7,6 +7,10 @@ import HomePage from './pages/HomePage';
 // Route-level code splitting for production bundle optimization
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
+const DestinationsPage = lazy(() => import('./pages/DestinationsPage'));
+const DestinationDetailPage = lazy(() => import('./pages/DestinationDetailPage'));
+const PackagesPage = lazy(() => import('./pages/PackagesPage'));
+const PackageDetailPage = lazy(() => import('./pages/PackageDetailPage'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const GalleryDetailPage = lazy(() => import('./pages/GalleryDetailPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
@@ -40,7 +44,16 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
 
-            {/* Services & Aliases */}
+            {/* Travel Destinations, Tour Packages & Events */}
+            <Route path="/destinations" element={<DestinationsPage />} />
+            <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
+            <Route path="/tour-packages" element={<PackagesPage />} />
+            <Route path="/tour-packages/:slug" element={<PackageDetailPage />} />
+            <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/packages/:slug" element={<PackageDetailPage />} />
+            <Route path="/events" element={<DynamicPageView forcedSlug="events" />} />
+
+            {/* Services & Aliases (legacy routes preserved) */}
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/our-services" element={<ServicesPage />} />
             <Route path="/our-sevices" element={<ServicesPage />} />

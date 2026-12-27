@@ -1,431 +1,234 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCms } from '../../context/CmsContext';
-import { resolveMediaUrl, getServices } from '../../lib/api';
+import { resolveMediaUrl, getDestinations } from '../../lib/api';
 import TopHeaderBar from './TopHeaderBar';
-import ServiceMegaMenu from './ServiceMegaMenu';
-import {
-  Menu,
-  X,
-  ChevronDown,
-  PhoneCall,
-  Code2,
-  Sparkles,
-  MessageCircle,
-  ArrowRight,
-} from 'lucide-react';
+import DestinationMegaMenu from './DestinationMegaMenu';
+import { Menu, X, ChevronDown, Compass } from 'lucide-react';
+
+const TRAVEL_NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Destinations', to: '/destinations', hasMegaMenu: true },
+  { label: 'Tour Packages', to: '/tour-packages' },
+  { label: 'Blogs', to: '/blogs' },
+  { label: 'Events', to: '/events' },
+];
 
 export default function Navbar() {
-  const { settings, pages } = useCms();
+  const { settings } = useCms();
   const location = useLocation();
-
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(
+    () => typeof window !== 'undefined' && window.scrollY > 40
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [mobileServicesList, setMobileServicesList] = useState([]);
+  const [destinations, setDestinations] = useState([]);
   const [logoFailed, setLogoFailed] = useState(false);
-  const megaMenuTimeoutRef = useRef(null);
+  const megaTimeoutRef = useRef(null);
 
   useEffect(() => {
     setLogoFailed(false);
   }, [settings?.logo]);
 
-  // Scroll detection: Transition from transparent over banner to fixed solid white
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY >= 45);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close menus on route change
   useEffect(() => {
     setMobileOpen(false);
     setMegaMenuOpen(false);
-    setMobileServicesOpen(false);
   }, [location.pathname]);
 
-  // Load published services for mobile accordion
   useEffect(() => {
-    async function load() {
-      try {
-        const res = await getServices();
-        if (Array.isArray(res) && res.length > 0) {
-          setMobileServicesList(res.filter((s) => !s.status || s.status === 'published'));
-        }
-      } catch (e) {
-        // Ignored
-      }
-    }
-    load();
+    return () => {
+      if (megaTimeoutRef.current) clearTimeout(megaTimeoutRef.current);
+    };
   }, []);
 
-  // Assemble dynamic navbar items based SOLELY on CMS published pages + default Home & Contact Us
-  const cmsHomePage = Array.isArray(pages)
-    ? pages.find(
-      (p) =>
-        p.placement?.showInHeader &&
-        (!p.status || p.status === 'published') &&
-        (p.slug === 'home' || p.slug === '' || p.placement?.designateAsHomepage)
-    )
-    : null;
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await getDestinations({ limit: 24 });
+        if (!cancelled && Array.isArray(res?.data)) setDestinations(res.data);
+      } catch {
+        /* non-blocking */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const cmsContactPage = Array.isArray(pages)
-    ? pages.find(
-      (p) =>
-        p.placement?.showInHeader &&
-        (!p.status || p.status === 'published') &&
-        (p.slug === 'contact' || p.slug === 'contact-us')
-    )
-    : null;
-
-  const headerPages = Array.isArray(pages)
-    ? pages
-      .filter(
-        (p) =>
-          p.placement?.showInHeader &&
-          (!p.status || p.status === 'published') &&
-          p.slug !== 'home' &&
-          p.slug !== '' &&
-          p.slug !== 'contact' &&
-          p.slug !== 'contact-us' &&
-          !p.placement?.designateAsHomepage
-      )
-      .map((p) => {
-        const cleanSlug = (p.slug || '').replace(/^\//, '');
-        const isService =
-          cleanSlug === 'services' ||
-          cleanSlug.includes('service') ||
-          (p.title || '').toLowerCase().includes('service');
-        return {
-          label: p.title,
-          url: `/${cleanSlug}`,
-          isMegaMenu: isService,
-          order: Number(p.order) || 0,
-        };
-      })
-    : [];
-
-  const homeItem = cmsHomePage
-    ? {
-      label: cmsHomePage.title || 'Home',
-      url: '/',
-      order: Number(cmsHomePage.order) || -9999,
-    }
-    : { label: 'Home', url: '/', order: -9999 };
-
-  const contactItem = cmsContactPage
-    ? {
-      label: cmsContactPage.title || 'Contact Us',
-      url: `/${(cmsContactPage.slug || 'contact').replace(/^\//, '')}`,
-      order: Number(cmsContactPage.order) || 9999,
-    }
-    : { label: 'Contact Us', url: '/contact', order: 9999 };
-
-  // Only Home (default), CMS created pages, and Contact Us (default)
-  const baseItems = [
-    homeItem,
-    ...headerPages,
-    contactItem,
-  ].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-
-  const isHomePage = location.pathname === '/';
-  const showDarkNavbarText = scrolled || !isHomePage;
-
-  const rawPhone = settings?.contactPhone || '01-4546038';
-  const cleanPhone = rawPhone.replace(/[^0-9]/g, '');
-
-  const handleMouseEnterServices = (item) => {
-    if (
-      item.isMegaMenu ||
-      item.url === '/services' ||
-      item.label.toLowerCase().includes('service')
-    ) {
-      if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
-      setMegaMenuOpen(true);
-    }
+  const isActive = (path) =>
+    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+  const openMega = () => {
+    if (megaTimeoutRef.current) clearTimeout(megaTimeoutRef.current);
+    setMegaMenuOpen(true);
   };
-
-  const handleMouseLeaveServices = () => {
-    megaMenuTimeoutRef.current = setTimeout(() => {
-      setMegaMenuOpen(false);
-    }, 220);
+  const closeMegaDelayed = () => {
+    if (megaTimeoutRef.current) clearTimeout(megaTimeoutRef.current);
+    megaTimeoutRef.current = setTimeout(() => setMegaMenuOpen(false), 160);
   };
+  const siteName = settings?.siteName || 'Travel Solution';
 
-  const handleMouseEnterMegaMenu = () => {
-    if (megaMenuTimeoutRef.current) clearTimeout(megaMenuTimeoutRef.current);
-  };
+  const isHomeRoute = location.pathname === '/';
+  const isTransparent = isHomeRoute && !scrolled && !megaMenuOpen && !mobileOpen;
 
   return (
-    <>
-      {/* Top Royal Blue Utility Bar (Visible at top, scrolls out of view naturally) */}
-      {!scrolled && <TopHeaderBar />}
-
-      {/* Main Sticky Navbar (Transparent over banner, turns solid white on scroll) */}
-      <header
-        className={`w-full z-50 transition-all duration-300 ${scrolled
-          ? 'fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md text-slate-900 shadow-md border-b border-slate-200/80'
-          : isHomePage
-            ? 'absolute top-10 left-0 right-0 bg-transparent text-white border-b border-transparent'
-            : 'sticky top-0 left-0 right-0 bg-white text-slate-900 shadow-sm border-b border-slate-200'
-          }`}
-      >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-          {/* ================= LEFT ZONE: BRAND LOGO (WHITE HANGING TAB BADGE) ================= */}
-          <Link
-            to="/"
-            className={`group self-start bg-white rounded-t-none rounded-b-2xl sm:rounded-b-3xl shadow-xl shadow-slate-900/15 border-x border-b border-slate-100/90 flex items-center justify-center transition-all duration-300 z-20 ${scrolled
-              ? 'h-14 sm:h-16 min-w-[68px] sm:min-w-[88px] max-w-[120px] sm:max-w-[130px] p-1.5'
-              : 'h-20 sm:h-28 md:h-32 min-w-[74px] sm:min-w-[116px] md:min-w-[130px] max-w-[125px] sm:max-w-[180px] p-2 sm:p-2.5 md:p-3'
-              }`}
-            title={settings?.siteName || 'Home'}
-          >
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isTransparent
+          ? 'bg-transparent border-b border-transparent'
+          : 'bg-white/95 backdrop-blur-md shadow-md border-b border-slate-200/80'
+      }`}
+    >
+      <TopHeaderBar />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-16 sm:h-18 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
             {settings?.logo && !logoFailed ? (
-              <img
-                src={resolveMediaUrl(settings.logo)}
-                alt={settings.siteName || 'Logo'}
-                className="w-full h-full max-h-full max-w-full object-contain filter drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-                onError={() => setLogoFailed(true)}
-              />
+              <div
+                className={`rounded-xl px-2 py-1 transition-all duration-300 ${
+                  isTransparent ? 'bg-white/95 shadow-sm' : 'bg-transparent'
+                }`}
+              >
+                <img
+                  src={resolveMediaUrl(settings.logo)}
+                  alt={siteName}
+                  className="h-8 w-auto object-contain"
+                  onError={() => setLogoFailed(true)}
+                />
+              </div>
             ) : (
-              <div className="w-full h-full rounded-b-xl bg-gradient-to-tr from-cyan-500 to-[var(--brand-primary,#3B66D4)] flex items-center justify-center text-white shadow-sm font-bold text-sm sm:text-base">
-                {settings?.siteName ? (
-                  settings.siteName.slice(0, 3).toUpperCase()
-                ) : (
-                  <Code2 className="w-8 h-8 sm:w-10 sm:h-10" />
-                )}
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-300 ${
+                  isTransparent
+                    ? 'bg-white/15 backdrop-blur-sm text-white border border-white/25'
+                    : 'bg-teal-700 text-white'
+                }`}
+              >
+                <Compass className="w-5 h-5" />
               </div>
             )}
+            <span
+              className={`font-extrabold text-base sm:text-lg tracking-tight transition-colors duration-300 ${
+                isTransparent ? 'text-white drop-shadow-sm' : 'text-slate-900'
+              }`}
+            >
+              {siteName}
+            </span>
           </Link>
 
-          {/* ================= RIGHT ZONE: DYNAMIC MENU ITEMS + CONSULTATION CTA + WHATSAPP ================= */}
-          <div className="flex items-center gap-2 sm:gap-4 xl:gap-6">
-            {/* Dynamic Menu Items (Right-Aligned) */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-              {baseItems.map((item, index) => {
-                const isServiceLink =
-                  item.isMegaMenu ||
-                  item.url === '/services' ||
-                  item.label.toLowerCase().includes('service');
-                const isActive =
-                  location.pathname === item.url ||
-                  (item.url === '/products' && location.pathname.startsWith('/products/')) ||
-                  (item.url === '/about-us' && location.pathname === '/about') ||
-                  (item.url === '/about' && location.pathname === '/about-us');
-
-                return (
-                  <div
-                    key={index}
-                    className="relative py-2"
-                    onMouseEnter={() => handleMouseEnterServices(item)}
-                    onMouseLeave={handleMouseLeaveServices}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+            {TRAVEL_NAV_LINKS.map((item) =>
+              item.hasMegaMenu ? (
+                <div
+                  key={item.to}
+                  className="relative"
+                  onMouseEnter={openMega}
+                  onMouseLeave={closeMegaDelayed}
+                >
+                  <Link
+                    to={item.to}
+                    onFocus={openMega}
+                    className={`px-3.5 py-2 rounded-full text-sm font-semibold inline-flex items-center gap-1 transition-colors ${
+                      isTransparent
+                        ? isActive(item.to) || megaMenuOpen
+                          ? 'text-white bg-white/20 backdrop-blur-sm'
+                          : 'text-white/90 hover:text-white hover:bg-white/15'
+                        : isActive(item.to) || megaMenuOpen
+                        ? 'text-teal-700 bg-teal-50'
+                        : 'text-slate-700 hover:text-teal-700 hover:bg-slate-50'
+                    }`}
                   >
-                    <Link
-                      to={item.url}
-                      className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${isActive
-                        ? showDarkNavbarText
-                          ? 'text-[var(--brand-primary,#3B66D4)] bg-blue-50'
-                          : 'text-cyan-300 bg-white/10'
-                        : showDarkNavbarText
-                          ? 'text-slate-700 hover:text-[var(--brand-primary,#3B66D4)] hover:bg-slate-50'
-                          : 'text-slate-200 hover:text-white hover:bg-white/10'
-                        }`}
-                    >
-                      <span>{item.label}</span>
-                      {isServiceLink && (
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform duration-200 ${megaMenuOpen ? 'rotate-180' : ''
-                            }`}
-                        />
-                      )}
-                    </Link>
-                  </div>
-                );
-              })}
-            </nav>
-
-
-            {/* Direct WhatsApp Quick Chat Icon */}
-            <div className="hidden sm:flex items-center">
-              <a
-                href={`https://wa.me/${cleanPhone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-md transition-transform hover:scale-110 active:scale-95 flex items-center justify-center"
-                title={`Chat Directly on WhatsApp (${rawPhone})`}
-                aria-label="WhatsApp"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </a>
-            </div>
-
-            {/* Mobile Hamburger Button */}
-            <div className="flex lg:hidden items-center gap-2">
-              <a
-                href={`https://wa.me/${cleanPhone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-[#25D366] text-white"
-                aria-label="WhatsApp"
-              >
-                <MessageCircle className="w-5 h-5" />
-              </a>
-              <button
-                type="button"
-                onClick={() => setMobileOpen((prev) => !prev)}
-                className={`p-2 rounded-lg ${showDarkNavbarText
-                  ? 'text-slate-900 hover:bg-slate-100'
-                  : 'text-white hover:bg-white/10'
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        megaMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
+                    isTransparent
+                      ? isActive(item.to)
+                        ? 'text-white bg-white/20 backdrop-blur-sm'
+                        : 'text-white/90 hover:text-white hover:bg-white/15'
+                      : isActive(item.to)
+                      ? 'text-teal-700 bg-teal-50'
+                      : 'text-slate-700 hover:text-teal-700 hover:bg-slate-50'
                   }`}
-                aria-label="Toggle Mobile Menu"
-              >
-                {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
-            </div>
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/contact"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
+            >
+              Contact Us
+            </Link>
+            <button
+              type="button"
+              className={`lg:hidden p-2 rounded-xl border transition-colors ${
+                isTransparent
+                  ? 'border-white/30 text-white hover:bg-white/15'
+                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* Hover Visual Mega-Menu Component */}
-        <ServiceMegaMenu
-          isOpen={megaMenuOpen}
-          onClose={() => setMegaMenuOpen(false)}
-          onMouseEnter={handleMouseEnterMegaMenu}
-          onMouseLeave={handleMouseLeaveServices}
-        />
-      </header>
+      {/* Full-width Destinations Mega Menu directly under the navbar */}
+      <DestinationMegaMenu
+        isOpen={megaMenuOpen}
+        destinations={destinations}
+        onClose={() => setMegaMenuOpen(false)}
+        onMouseEnter={openMega}
+        onMouseLeave={closeMegaDelayed}
+      />
 
-      {/* Mobile Drawer Menu */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="fixed top-0 right-0 bottom-0 w-80 max-w-[88vw] bg-white p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
-            <div>
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full"
-                    style={{ backgroundColor: 'var(--brand-secondary, #06B6D4)' }}
-                  />
-                  <span className="font-extrabold text-slate-900 text-sm tracking-wide">
-                    Navigation Menu
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Drawer Links */}
-              <div className="flex flex-col gap-1 py-4">
-                {baseItems.map((item, idx) => {
-                  const isServiceLink =
-                    item.isMegaMenu ||
-                    item.url === '/services' ||
-                    item.label.toLowerCase().includes('service');
-
-                  if (isServiceLink) {
-                    return (
-                      <div key={idx} className="border-b border-slate-50 pb-1">
-                        <div className="flex items-center justify-between">
-                          <Link
-                            to={item.url}
-                            onClick={() => setMobileOpen(false)}
-                            className="px-3 py-2.5 rounded-lg text-sm font-bold text-slate-800 hover:text-[var(--brand-primary,#3B66D4)] flex-grow"
-                          >
-                            {item.label}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => setMobileServicesOpen((prev) => !prev)}
-                            className="p-2 text-slate-400 hover:text-slate-700"
-                            aria-label="Toggle Services Accordion"
-                          >
-                            <ChevronDown
-                              className={`w-4 h-4 transition-transform duration-200 ${mobileServicesOpen ? 'rotate-180' : ''
-                                }`}
-                            />
-                          </button>
-                        </div>
-
-                        {/* Mobile Services Accordion */}
-                        {mobileServicesOpen && (
-                          <div className="pl-4 pr-2 py-2 space-y-1 bg-slate-50 rounded-xl mb-2">
-                            {mobileServicesList.slice(0, 8).map((srv) => (
-                              <Link
-                                key={srv._id || srv.slug}
-                                to={`/services/${srv.slug}`}
-                                onClick={() => setMobileOpen(false)}
-                                className="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:text-[var(--brand-primary,#3B66D4)] hover:bg-white"
-                              >
-                                {srv.title}
-                              </Link>
-                            ))}
-                            <Link
-                              to="/services"
-                              onClick={() => setMobileOpen(false)}
-                              className="block px-3 py-2 rounded-lg text-xs font-bold text-[var(--brand-primary,#3B66D4)] hover:underline flex items-center gap-1"
-                            >
-                              <span>View All Services</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <Link
-                      key={idx}
-                      to={item.url}
-                      onClick={() => setMobileOpen(false)}
-                      className="px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-800 hover:text-[var(--brand-primary,#3B66D4)] hover:bg-blue-50 transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Drawer Footer Contact & Consultation CTA */}
-            <div className="pt-6 border-t border-slate-100 space-y-3">
-              <Link
-                to="/contact"
-                onClick={() => setMobileOpen(false)}
-                className="w-full btn-secondary-brand py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md text-white text-center"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>Get a Free Consultation</span>
-              </Link>
-
-              <a
-                href={`https://wa.me/${cleanPhone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-[#25D366] text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp ({rawPhone})</span>
-              </a>
-
-              <p className="text-xs text-center text-slate-400">
-                {settings?.contactEmail || 'info@globalhelpfoundation.org.np'}
-              </p>
-            </div>
-          </div>
+        <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1 shadow-lg">
+          {TRAVEL_NAV_LINKS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`block px-4 py-2.5 rounded-xl text-sm font-semibold ${
+                isActive(item.to)
+                  ? 'bg-teal-50 text-teal-700'
+                  : 'text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link
+            to="/contact"
+            className="block mt-3 text-center px-4 py-3 rounded-full bg-teal-700 text-white text-sm font-bold"
+          >
+            Contact Us
+          </Link>
         </div>
       )}
-    </>
+    </header>
   );
 }

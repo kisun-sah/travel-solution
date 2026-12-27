@@ -58,9 +58,14 @@ export function ProjectsProductsView({ onNavigate, onEditItem, initialTypeFilter
 
   const fetchStats = async () => {
     try {
-      const res = await api.get('/projects-products/stats');
-      if (res.success) {
-        setStats(res.data);
+      const res = await api.get('/projects-products/dashboard');
+      if (res.success && res.data) {
+        setStats({
+          ...res.data,
+          live: res.data.live ?? res.data.liveItems ?? 0,
+          inDevelopment: res.data.inDevelopment ?? res.data.inDevelopmentItems ?? 0,
+          featured: res.data.featured ?? res.data.featuredItems ?? 0,
+        });
       }
     } catch (err) {
       console.error('Failed to load dashboard stats', err);
@@ -85,7 +90,7 @@ export function ProjectsProductsView({ onNavigate, onEditItem, initialTypeFilter
         page,
         limit: 10,
         search,
-        itemType: typeFilter,
+        type: typeFilter,
         category: categoryFilter,
         status: statusFilter,
       });
@@ -174,10 +179,10 @@ export function ProjectsProductsView({ onNavigate, onEditItem, initialTypeFilter
     if (selectedIds.length === 0) return;
     try {
       setBulkProcessing(true);
-      await api.post('/projects-products/bulk', {
+      await api.patch('/projects-products/bulk', {
         action: 'status',
         ids: selectedIds,
-        payload: { status },
+        status,
       });
       addToast(`Updated status to ${status} for ${selectedIds.length} items`, 'success');
       setSelectedIds([]);
@@ -195,7 +200,7 @@ export function ProjectsProductsView({ onNavigate, onEditItem, initialTypeFilter
     if (!window.confirm(`Are you sure you want to delete ${selectedIds.length} selected items?`)) return;
     try {
       setBulkProcessing(true);
-      await api.post('/projects-products/bulk', {
+      await api.patch('/projects-products/bulk', {
         action: 'delete',
         ids: selectedIds,
       });

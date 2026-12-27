@@ -16,6 +16,7 @@ export function ContactsView() {
   const [totalItems, setTotalItems] = useState(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [enquiryTypeFilter, setEnquiryTypeFilter] = useState('all');
 
   const [selectedSubmission, setSelectedSubmission] = useState(null);
   const [status, setStatus] = useState('new');
@@ -33,6 +34,7 @@ export function ContactsView() {
         limit: 10,
         search,
         status: statusFilter,
+        enquiryType: enquiryTypeFilter,
       });
       if (res.success) {
         setSubmissions(res.data);
@@ -48,7 +50,7 @@ export function ContactsView() {
 
   useEffect(() => {
     fetchSubmissions();
-  }, [page, search, statusFilter]);
+  }, [page, search, statusFilter, enquiryTypeFilter]);
 
   const handleOpenDetail = (sub) => {
     setSelectedSubmission(sub);
@@ -105,10 +107,17 @@ export function ContactsView() {
       ),
     },
     {
-      header: 'Subject & Message',
+      header: 'Subject & Package Context',
       render: (row) => (
         <div>
           <div style={{ fontWeight: 500, fontSize: '13px' }}>{row.subject}</div>
+          {(row.packageTitle || row.packageSlug) && (
+            <div style={{ fontSize: '11.5px', color: 'var(--primary)', fontWeight: 500, marginTop: '2px' }}>
+              Package: {row.packageTitle || row.packageSlug}
+              {row.preferredTravelDate ? ` · ${row.preferredTravelDate}` : ''}
+              {row.travelerCount ? ` · ${row.travelerCount} traveler(s)` : ''}
+            </div>
+          )}
           <span
             style={{
               fontSize: '12px',
@@ -162,6 +171,21 @@ export function ContactsView() {
 
   return (
     <div>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+        <select
+          className="form-control"
+          style={{ width: 'auto', minWidth: '180px' }}
+          value={enquiryTypeFilter}
+          onChange={(e) => {
+            setEnquiryTypeFilter(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="all">All Enquiries</option>
+          <option value="package">Tour Package Enquiries</option>
+          <option value="general">General Contacts</option>
+        </select>
+      </div>
       <DataTable
         title="Contact Form Inquiries Inbox"
         subtitle="Review visitor submissions, change resolution status, record internal staff notes, and export CSV."

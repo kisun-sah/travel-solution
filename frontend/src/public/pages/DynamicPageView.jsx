@@ -4,8 +4,9 @@ import { getPageBySlug } from '../lib/api';
 import BlockRenderer from '../components/blocks/BlockRenderer';
 import SEOHead from '../components/layout/SEOHead';
 
-export default function DynamicPageView() {
-  const { slug } = useParams();
+export default function DynamicPageView({ forcedSlug = null }) {
+  const { slug: paramSlug } = useParams();
+  const slug = forcedSlug || paramSlug;
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

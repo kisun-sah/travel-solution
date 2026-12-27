@@ -43,8 +43,8 @@ import {
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 
-const STORAGE_GROUPS_KEY = 'kbr_crm_sidebar_groups_v1';
-const STORAGE_PARENTS_KEY = 'kbr_crm_sidebar_parents_v1';
+const STORAGE_GROUPS_KEY = 'travel_cms_sidebar_groups_v1';
+const STORAGE_PARENTS_KEY = 'travel_cms_sidebar_parents_v1';
 
 export const NAVIGATION_SECTIONS = [
   {
@@ -55,93 +55,59 @@ export const NAVIGATION_SECTIONS = [
     ],
   },
   {
-    id: 'ai-workspace',
-    title: 'AI WORKSPACE',
+    id: 'ai-workshop',
+    title: 'AI WORKSHOP',
     badge: 'AI',
     items: [
       { id: 'ai-studio', key: 'ai-studio', label: 'AI Studio', icon: Sparkles, perm: 'dashboard:read' },
       { id: 'ai-assistant', key: 'ai-assistant', label: 'AI Assistant', icon: Bot, perm: 'dashboard:read' },
+      { id: 'ai-destination-assist', key: 'destinations/create', label: 'AI Destination Assistant', icon: Compass, perm: 'destinations:create' },
+      { id: 'ai-package-assist', key: 'packages/create', label: 'AI Tour Package Assistant', icon: PackagePlus, perm: 'packages:create' },
       { id: 'ai-activity', key: 'ai-activity', label: 'AI Activity', icon: HistoryIcon, perm: 'dashboard:read' },
-      { id: 'ai-settings', key: 'ai-settings', label: 'AI Settings', icon: Settings, perm: 'settings:read' },
+      { id: 'ai-settings', key: 'ai-settings', label: 'AI Configuration', icon: Wrench, perm: 'settings:read' },
     ],
   },
   {
     id: 'website-management',
     title: 'WEBSITE MANAGEMENT',
     items: [
-      { id: 'settings', key: 'settings', label: 'Site Settings', icon: Settings, perm: 'settings:read' },
-      { id: 'navigation', key: 'navigation', label: 'Navigation', icon: Compass, perm: 'menus:read' },
       { id: 'pages', key: 'pages', label: 'Pages', icon: FileText, perm: 'pages:read' },
       { id: 'sliders', key: 'sliders', label: 'Sliders', icon: Sliders, perm: 'sliders:read' },
       { id: 'popups', key: 'popups', label: 'Popups', icon: BellRing, perm: 'popups:read' },
-    ],
-  },
-  {
-    id: 'content-management',
-    title: 'CONTENT MANAGEMENT',
-    items: [
-
-      {
-        id: 'products-submenu',
-        key: 'products',
-        label: 'Products',
-        icon: Package,
-        perm: 'services:read',
-        submenus: [
-          { key: 'products', label: 'All Products', icon: Package, perm: 'services:read' },
-          { key: 'products/create', label: 'Create Product', icon: PackagePlus, perm: 'services:create' },
-        ],
-      },
-      { id: 'services', key: 'services', label: 'Services', icon: Briefcase, perm: 'services:read' },
-      { id: 'blogs', key: 'blogs', label: 'Blogs & Articles', icon: BookOpen, perm: 'blogs:read' },
-      { id: 'projects-products-categories', key: 'projects-products-categories', label: 'Categories', icon: Tag, perm: 'services:read' },
-      { id: 'projects-products-technologies', key: 'projects-products-technologies', label: 'Technologies', icon: Cpu, perm: 'services:read' },
-    ],
-  },
-  {
-    id: 'media-brand',
-    title: 'MEDIA & BRAND',
-    items: [
       { id: 'media', key: 'media', label: 'Media Library', icon: ImageIcon, perm: 'media:read' },
-      { id: 'gallery', key: 'gallery', label: 'Organization Gallery', icon: Camera, perm: 'gallery:read' },
+      { id: 'gallery', key: 'gallery', label: 'Gallery', icon: Camera, perm: 'gallery:read' },
+      { id: 'blogs', key: 'blogs', label: 'Travel Guides', icon: BookOpen, perm: 'blogs:read' },
       { id: 'testimonials', key: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, perm: 'testimonials:read' },
       { id: 'team', key: 'team', label: 'Team Members', icon: Users, perm: 'team:read' },
       { id: 'partners', key: 'partners', label: 'Partners', icon: Building, perm: 'partners:read' },
-    ],
-  },
-  {
-    id: 'engagement',
-    title: 'ENGAGEMENT',
-    items: [
       { id: 'faqs', key: 'faqs', label: 'FAQs', icon: HelpCircle, perm: 'faqs:read' },
-      { id: 'contacts', key: 'contacts', label: 'Inquiries & Contacts', icon: Inbox, perm: 'contacts:read' },
-    ],
-  },
-  {
-    id: 'recruitment',
-    title: 'RECRUITMENT',
-    items: [
+      { id: 'contacts', key: 'contacts', label: 'Contact Enquiries', icon: Inbox, perm: 'contacts:read' },
       { id: 'careers', key: 'careers', label: 'Jobs', icon: GraduationCap, perm: 'careers:read' },
-      { id: 'jobapplications', key: 'jobapplications', label: 'Applications', icon: FileCheck, perm: 'jobapplications:read' },
+      { id: 'jobapplications', key: 'jobapplications', label: 'Job Applications', icon: FileCheck, perm: 'jobapplications:read' },
     ],
   },
   {
-    id: 'seo-marketing',
-    title: 'SEO & MARKETING',
+    id: 'tour-management',
+    title: 'TOUR MANAGEMENT',
     items: [
+      { id: 'destinations', key: 'destinations', label: 'Destinations', icon: Compass, perm: 'destinations:read' },
+      { id: 'packages', key: 'packages', label: 'Tour Packages', icon: Package, perm: 'packages:read' },
+      { id: 'package-categories', key: 'package-categories', label: 'Package Categories', icon: Tag, perm: 'packages:read' },
+    ],
+  },
+  {
+    id: 'site-management',
+    title: 'SITE MANAGEMENT',
+    items: [
+      { id: 'settings', key: 'settings', label: 'Site Settings', icon: Settings, perm: 'settings:read' },
+      { id: 'navigation', key: 'navigation', label: 'Navigation Menus', icon: Layers, perm: 'menus:read' },
       { id: 'seo', key: 'seo', label: 'SEO Management', icon: Search, perm: 'seo:read' },
       { id: 'seo-redirects', key: 'seo-redirects', label: 'Redirects', icon: ArrowRightLeft, perm: 'seo:read' },
-      { id: 'seo-analytics', key: 'seo-analytics', label: 'Analytics', icon: BarChart3, perm: 'seo:read' },
-    ],
-  },
-  {
-    id: 'system-governance',
-    title: 'SYSTEM & GOVERNANCE',
-    items: [
+      { id: 'seo-analytics', key: 'seo-analytics', label: 'SEO Analytics', icon: BarChart3, perm: 'seo:read' },
       { id: 'users', key: 'users', label: 'Users & Roles', icon: ShieldCheck, perm: 'users:read' },
       { id: 'audit', key: 'audit', label: 'Audit Logs', icon: History, perm: 'audit:read' },
       { id: 'system', key: 'system', label: 'System Health', icon: Activity, perm: 'system:read' },
-      { id: 'content-pillars', key: 'content-pillars', label: 'System Settings', icon: Wrench, perm: 'settings:read' },
+      { id: 'content-pillars', key: 'content-pillars', label: 'System Settings', icon: Cpu, perm: 'settings:read' },
     ],
   },
 ];
@@ -178,14 +144,10 @@ export function Sidebar({
   const [expandedGroups, setExpandedGroups] = useState(() =>
     readStoredMap(STORAGE_GROUPS_KEY, {
       overview: true,
-      'ai-workspace': true,
+      'ai-workshop': true,
       'website-management': true,
-      'content-management': true,
-      'media-brand': false,
-      engagement: false,
-      recruitment: false,
-      'seo-marketing': false,
-      'system-governance': false,
+      'tour-management': true,
+      'site-management': false,
     })
   );
 

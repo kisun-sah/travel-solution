@@ -54,18 +54,25 @@ export function resolveMediaUrl(url) {
 }
 
 function resolveApiBase() {
+  const isProdStaticHost =
+    typeof window !== 'undefined' && window.location.hostname === PROD_FRONTEND_HOST;
+
   if (typeof import.meta !== 'undefined') {
     if (import.meta.env?.VITE_API_URL) {
       const normalized = normalizeOrigin(import.meta.env.VITE_API_URL).replace(/\/public$/, '');
-      if (normalized.endsWith('/api/v1')) return normalized;
-      return `${normalized}/api/v1`;
+      const isAbsolute = normalized.startsWith('http://') || normalized.startsWith('https://');
+      // On the split Render static site, ignore relative VITE_API_URL (e.g. "/api/v1") so calls never hit index.html
+      if (isAbsolute || !isProdStaticHost) {
+        if (normalized.endsWith('/api/v1')) return normalized;
+        return `${normalized}/api/v1`;
+      }
     }
     if (import.meta.env?.VITE_BACKEND_URL) {
       const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
       return `${origin}/api/v1`;
     }
   }
-  if (typeof window !== 'undefined' && window.location.hostname === PROD_FRONTEND_HOST) {
+  if (isProdStaticHost) {
     return `${PROD_BACKEND_ORIGIN}/api/v1`;
   }
 

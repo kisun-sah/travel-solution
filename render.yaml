@@ -23,7 +23,7 @@ services:
       - key: ALLOWED_ORIGINS
         sync: false
       - key: COOKIE_NAME
-        value: master_cms_session
+        value: travel_solution_session
       - key: COOKIE_MAX_AGE_DAYS
         value: 7
       - key: COOKIE_SAMESITE

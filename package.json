@@ -1,7 +1,7 @@
 {
-  "name": "master-admin-cms",
+  "name": "travel-solution",
   "version": "1.0.0",
-  "description": "Master Admin CMS — Universal MERN Architecture",
+  "description": "Travel Solution — Public Website & Admin CMS",
   "scripts": {
     "dev": "npx concurrently -n \"SERVER,FRONTEND\" -c \"cyan,magenta\" \"npm run server:dev\" \"npm run frontend\"",
     "server": "npm start --prefix server",

@@ -2,19 +2,22 @@ import session from 'express-session';
 import MongoStore from 'connect-mongo';
 
 export function configureSession() {
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/master_admin_cms';
+  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/travel_solution';
   const isProduction =
     process.env.NODE_ENV === 'production' ||
     process.env.RENDER === 'true' ||
     Boolean(process.env.RENDER_SERVICE_ID);
-  const secret = process.env.SESSION_SECRET || 'master_admin_cms_super_secret_session_key_2026_secure';
-  const cookieName = process.env.COOKIE_NAME || 'master_cms_session';
+  const secret = process.env.SESSION_SECRET;
+  if (!secret && isProduction) {
+    throw new Error('SESSION_SECRET environment variable is required in production.');
+  }
+  const cookieName = process.env.COOKIE_NAME || 'travel_solution_session';
   const maxAgeDays = Number(process.env.COOKIE_MAX_AGE_DAYS) || 7;
   const cookieSameSite = process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'lax');
 
   return session({
     name: cookieName,
-    secret: secret,
+    secret: secret || 'dev_only_travel_solution_local_session_secret',
     resave: false,
     saveUninitialized: false,
     proxy: true, // Express session trusts reverse proxy for secure cookie delivery

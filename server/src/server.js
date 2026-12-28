@@ -19,10 +19,10 @@ async function startServer() {
     function listen(port) {
       const server = app.listen(port, '0.0.0.0', () => {
         console.log(`====================================================`);
-        console.log(`  Master Admin CMS Backend API running on port ${port}`);
+        console.log(`  Travel Solution Backend API running on port ${port}`);
         console.log(`  API Base URL: http://localhost:${port}/api/v1`);
         console.log(`  Health Check: http://localhost:${port}/api/health`);
-        console.log(`  Session Cookie: ${process.env.COOKIE_NAME || 'master_cms_session'}`);
+        console.log(`  Session Cookie: ${process.env.COOKIE_NAME || 'travel_solution_session'}`);
         console.log(`====================================================`);
       });
 

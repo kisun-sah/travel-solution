@@ -1,7 +1,7 @@
 {
-  "name": "master-admin-cms-server",
+  "name": "travel-solution-server",
   "version": "1.0.0",
-  "description": "Master Admin CMS Express REST API",
+  "description": "Travel Solution Express REST API",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

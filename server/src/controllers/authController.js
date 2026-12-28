@@ -118,7 +118,7 @@ export async function logout(req, res, next) {
         process.env.NODE_ENV === 'production' ||
         process.env.RENDER === 'true' ||
         Boolean(process.env.RENDER_SERVICE_ID);
-      res.clearCookie(process.env.COOKIE_NAME || 'master_cms_session', {
+      res.clearCookie(process.env.COOKIE_NAME || 'travel_solution_session', {
         path: '/',
         httpOnly: true,
         secure: isProduction,

@@ -9,7 +9,7 @@ function normalizeOrigin(origin) {
 }
 
 const PROD_FRONTEND_HOST = 'travel-solution-nz0i.onrender.com';
-const PROD_BACKEND_ORIGIN = 'https://travel-solution-backend-nz0i.onrender.com';
+const PROD_BACKEND_ORIGIN = 'https://travel-solution-backend-jur8.onrender.com';
 
 /**
  * Master Admin CMS — Admin API Client

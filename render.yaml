@@ -1,8 +1,8 @@
 services:
   # Backend Express API (Node.js Web Service)
-  # Production URL: https://travel-solution-backend-nz0i.onrender.com
+  # Production URL: https://travel-solution-backend-jur8.onrender.com
   - type: web
-    name: travel-solution-backend-nz0i
+    name: travel-solution-backend-jur8
     runtime: node
     rootDir: server
     plan: free
@@ -57,6 +57,6 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        value: https://travel-solution-backend-nz0i.onrender.com
+        value: https://travel-solution-nz0i.onrender.com
       - key: VITE_BACKEND_URL
-        value: https://travel-solution-backend-nz0i.onrender.com
+        value: https://travel-solution-backend-jur8.onrender.com

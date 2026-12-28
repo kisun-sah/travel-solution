@@ -1,10 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from './context/AuthContext.jsx';
 import { LoginView } from './features/auth/LoginView.jsx';
 import { AppLayout } from './components/layout/AppLayout.jsx';
 
 export default function App() {
   const { user, loading } = useAuth();
+
+  // Redirect any unauthenticated /admin/* route cleanly to /admin/login
+  useEffect(() => {
+    if (!loading && !user && typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      if (path !== '/admin/login') {
+        window.history.replaceState(null, '', '/admin/login');
+      }
+    }
+  }, [user, loading]);
 
   if (loading) {
     return (
@@ -30,7 +40,7 @@ export default function App() {
           }}
         />
         <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-muted)' }}>
-          Validating Master Admin CMS Session...
+          Validating Travel Solution Session...
         </div>
       </div>
     );

@@ -27,12 +27,6 @@ export function LoginView() {
     }
   };
 
-  const fillDemoCredentials = () => {
-    setEmail('admin@mastercms.com');
-    setPassword('Admin@123456');
-    setError('');
-  };
-
   return (
     <div
       style={{
@@ -86,11 +80,11 @@ export function LoginView() {
                 boxShadow: '0 4px 12px rgba(79, 70, 229, 0.35)',
               }}
             >
-              {settings?.siteName ? settings.siteName.trim().charAt(0).toUpperCase() : 'M'}
+              {settings?.siteName ? settings.siteName.trim().charAt(0).toUpperCase() : 'T'}
             </div>
           )}
           <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)' }}>
-            {settings?.siteName ? `${settings.siteName} Admin` : 'Master Admin CMS'}
+            {settings?.siteName ? `${settings.siteName} Admin` : 'Travel Solution Admin'}
           </h1>
           <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
             {settings?.siteTagline || 'Sign in to manage web content, media, and site operations'}
@@ -135,7 +129,8 @@ export function LoginView() {
                   type="email"
                   className="form-control"
                   style={{ paddingLeft: '38px' }}
-                  placeholder="admin@mastercms.com"
+                  placeholder="Enter your admin email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -161,6 +156,7 @@ export function LoginView() {
                   className="form-control"
                   style={{ paddingLeft: '38px', paddingRight: '40px' }}
                   placeholder="••••••••••••"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -199,24 +195,6 @@ export function LoginView() {
               )}
             </button>
           </form>
-
-          <div
-            style={{
-              marginTop: '24px',
-              paddingTop: '18px',
-              borderTop: '1px solid var(--border)',
-              textAlign: 'center',
-            }}
-          >
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={fillDemoCredentials}
-              style={{ width: '100%', fontSize: '12.5px' }}
-            >
-              Auto-fill Default Admin Account
-            </button>
-          </div>
         </div>
       </div>
     </div>

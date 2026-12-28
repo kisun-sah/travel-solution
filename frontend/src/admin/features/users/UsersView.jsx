@@ -5,7 +5,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
 import { api } from '../../lib/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Plus, Edit, Trash2, Shield, Key, Check } from 'lucide-react';
+import { Plus, Edit, Trash2, Shield, Eye, EyeOff } from 'lucide-react';
 
 export function UsersView() {
   const { user: currentUser, addToast } = useAuth();
@@ -20,9 +20,10 @@ export function UsersView() {
     email: '',
     displayName: '',
     password: '',
-    role: 'editor',
+    role: 'admin',
     status: 'active',
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Deletion confirm
@@ -51,11 +52,12 @@ export function UsersView() {
 
   const handleOpenCreate = () => {
     setEditingUser(null);
+    setShowPassword(false);
     setFormData({
       email: '',
       displayName: '',
       password: '',
-      role: 'editor',
+      role: 'admin',
       status: 'active',
     });
     setIsUserModalOpen(true);
@@ -63,6 +65,7 @@ export function UsersView() {
 
   const handleOpenEdit = (user) => {
     setEditingUser(user);
+    setShowPassword(false);
     setFormData({
       email: user.email,
       displayName: user.displayName,
@@ -75,14 +78,37 @@ export function UsersView() {
 
   const handleSaveUser = async (e) => {
     e.preventDefault();
+    const email = formData.email.trim();
+    const displayName = formData.displayName.trim();
+    const password = formData.password;
+
+    if (!editingUser && !email) {
+      addToast('Email address is required.', 'error');
+      return;
+    }
+    if (!displayName) {
+      addToast('Display name is required.', 'error');
+      return;
+    }
+    if (!editingUser && (!password || password.length < 8)) {
+      addToast('Password must be at least 8 characters long.', 'error');
+      return;
+    }
+    if (editingUser && password && password.length < 8) {
+      addToast('New password must be at least 8 characters long.', 'error');
+      return;
+    }
+
     try {
       setSaving(true);
+      const payload = { ...formData, email, displayName };
       if (editingUser) {
-        await api.put(`/users/${editingUser._id}`, formData);
-        addToast('User account updated.', 'success');
+        if (!payload.password) delete payload.password;
+        await api.put(`/users/${editingUser._id}`, payload);
+        addToast('Administrator account updated.', 'success');
       } else {
-        await api.post('/users', formData);
-        addToast('New administrator created.', 'success');
+        await api.post('/users', payload);
+        addToast('New administrator account created with full access.', 'success');
       }
       setIsUserModalOpen(false);
       fetchUsers();
@@ -215,7 +241,7 @@ export function UsersView() {
         </div>
 
         <button className="btn btn-primary" onClick={handleOpenCreate}>
-          <Plus size={16} /> Create User Account
+          <Plus size={16} /> Create Admin Account
         </button>
       </div>
 
@@ -344,7 +370,7 @@ export function UsersView() {
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
               >
                 <option value="superadmin">Super Administrator (Unrestricted)</option>
-                <option value="admin">Administrator</option>
+                <option value="admin">Administrator (Full CMS Access)</option>
                 <option value="editor">Content Editor</option>
                 <option value="viewer">Viewer (Read-only)</option>
               </select>
@@ -365,17 +391,41 @@ export function UsersView() {
 
           <div className="form-group">
             <label className="form-label">
-              {editingUser ? 'Reset Password (leave empty to keep current)' : 'Account Password'}
+              {editingUser ? 'Reset Password (leave empty to keep current)' : 'Account Password (min. 8 characters)'}
             </label>
-            <input
-              type="password"
-              className="form-control"
-              placeholder="••••••••••••"
-              required={!editingUser}
-              minLength={8}
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                className="form-control"
+                style={{ paddingRight: '40px' }}
+                placeholder="••••••••••••"
+                required={!editingUser}
+                minLength={8}
+                autoComplete="new-password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--text-subtle)',
+                }}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>
+              <strong>Super Administrator</strong> and <strong>Administrator</strong> accounts can access, edit, and perform all CRUD operations across the entire CMS.
+            </div>
           </div>
         </form>
       </Modal>

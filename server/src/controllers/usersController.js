@@ -11,6 +11,8 @@ export async function listUsers(req, res, next) {
   }
 }
 
+const ALLOWED_STATUSES = new Set(['active', 'inactive', 'suspended']);
+
 export async function createUser(req, res, next) {
   try {
     const { email, displayName, password, role, status } = req.body;
@@ -19,6 +21,21 @@ export async function createUser(req, res, next) {
       return res.status(400).json({
         success: false,
         error: { code: 'VALIDATION_ERROR', message: 'Email, display name, and password are required.' },
+      });
+    }
+
+    if (typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Password must be at least 8 characters long.' },
+      });
+    }
+
+    const normalizedStatus = status || 'active';
+    if (!ALLOWED_STATUSES.has(normalizedStatus)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Invalid account status.' },
       });
     }
 
@@ -35,8 +52,8 @@ export async function createUser(req, res, next) {
       email: email.toLowerCase().trim(),
       displayName: displayName.trim(),
       passwordHash,
-      role: role || 'editor',
-      status: status || 'active',
+      role: role || 'admin',
+      status: normalizedStatus,
     });
 
     await recordAudit(req, {
@@ -86,8 +103,22 @@ export async function updateUser(req, res, next) {
 
     if (displayName) user.displayName = displayName.trim();
     if (role) user.role = role;
-    if (status) user.status = status;
+    if (status) {
+      if (!ALLOWED_STATUSES.has(status)) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'Invalid account status.' },
+        });
+      }
+      user.status = status;
+    }
     if (password) {
+      if (typeof password !== 'string' || password.length < 8) {
+        return res.status(400).json({
+          success: false,
+          error: { code: 'VALIDATION_ERROR', message: 'Password must be at least 8 characters long.' },
+        });
+      }
       user.passwordHash = await User.hashPassword(password);
     }
 

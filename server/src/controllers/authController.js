@@ -75,21 +75,24 @@ export async function login(req, res, next) {
         if (role) permissions = role.permissions;
       }
 
-      res.status(200).json({
-        success: true,
-        data: {
-          token: req.sessionID,
-          sessionId: req.sessionID,
-          user: {
-            id: user._id,
-            email: user.email,
-            displayName: user.displayName,
-            role: user.role,
-            avatar: user.avatar,
-            lastLoginAt: user.lastLoginAt,
-            permissions,
+      req.session.save((saveErr) => {
+        if (saveErr) return next(saveErr);
+        return res.status(200).json({
+          success: true,
+          data: {
+            token: req.sessionID,
+            sessionId: req.sessionID,
+            user: {
+              id: user._id,
+              email: user.email,
+              displayName: user.displayName,
+              role: user.role,
+              avatar: user.avatar,
+              lastLoginAt: user.lastLoginAt,
+              permissions,
+            },
           },
-        },
+        });
       });
     });
   } catch (error) {
@@ -111,7 +114,10 @@ export async function logout(req, res, next) {
 
     req.session.destroy((err) => {
       if (err) return next(err);
-      const isProduction = process.env.NODE_ENV === 'production';
+      const isProduction =
+        process.env.NODE_ENV === 'production' ||
+        process.env.RENDER === 'true' ||
+        Boolean(process.env.RENDER_SERVICE_ID);
       res.clearCookie(process.env.COOKIE_NAME || 'master_cms_session', {
         path: '/',
         httpOnly: true,

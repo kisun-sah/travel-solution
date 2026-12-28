@@ -8,15 +8,27 @@ function normalizeOrigin(origin) {
   return clean;
 }
 
+const PROD_FRONTEND_HOST = 'travel-solution-nz0i.onrender.com';
+const PROD_BACKEND_ORIGIN = 'https://travel-solution-backend-nz0i.onrender.com';
+
 /**
  * Master Admin CMS — Admin API Client
- * Determines API origin based on environment or production hostname.
+ * Determines API origin based on environment or confirmed production hostname.
  */
 export function resolveBackendOrigin() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) {
-    return normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
+    return normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
+  }
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
+    const normalized = normalizeOrigin(import.meta.env.VITE_API_URL);
+    if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
+      return normalized.replace(/\/api\/v1(\/public)?$/, '');
+    }
   }
   if (typeof window !== 'undefined') {
+    if (window.location.hostname === PROD_FRONTEND_HOST) {
+      return PROD_BACKEND_ORIGIN;
+    }
     if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
       return window.location.origin;
     }
@@ -52,6 +64,9 @@ function resolveApiBase() {
       const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
       return `${origin}/api/v1`;
     }
+  }
+  if (typeof window !== 'undefined' && window.location.hostname === PROD_FRONTEND_HOST) {
+    return `${PROD_BACKEND_ORIGIN}/api/v1`;
   }
 
   // Same-origin /api/v1 proxy default for local Vite dev proxy or single-origin deployments

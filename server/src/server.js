@@ -17,7 +17,7 @@ async function startServer() {
     const maxRetries = 5;
 
     function listen(port) {
-      const server = app.listen(port, () => {
+      const server = app.listen(port, '0.0.0.0', () => {
         console.log(`====================================================`);
         console.log(`  Master Admin CMS Backend API running on port ${port}`);
         console.log(`  API Base URL: http://localhost:${port}/api/v1`);

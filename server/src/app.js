@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import fs from 'fs';
+import mongoose from 'mongoose';
 import { configureSession } from './config/session.js';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -41,6 +42,7 @@ const configuredClients = [
   .filter(Boolean);
 
 const defaultAllowedOrigins = [
+  'https://travel-solution-nz0i.onrender.com',
   'http://localhost:5173',
   'http://localhost:3000',
   'http://127.0.0.1:5173',
@@ -107,9 +109,14 @@ app.use('/uploads', (req, res) => {
   }
 });
 
-// API health endpoint (public)
+// API health endpoint (public — reports accurate MongoDB connectivity state)
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'healthy', timestamp: new Date().toISOString() });
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'healthy' : 'degraded',
+    db: dbReady ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // OpenAPI 3.0 specification & interactive documentation explorer

@@ -13,11 +13,23 @@ function normalizeOrigin(origin) {
   return clean;
 }
 
+const PROD_FRONTEND_HOST = 'travel-solution-nz0i.onrender.com';
+const PROD_BACKEND_ORIGIN = 'https://travel-solution-backend-nz0i.onrender.com';
+
 function resolveBackendOrigin() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) {
-    return normalizeOrigin(import.meta.env.VITE_BACKEND_URL);
+    return normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
+  }
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) {
+    const normalized = normalizeOrigin(import.meta.env.VITE_API_URL);
+    if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
+      return normalized.replace(/\/api\/v1(\/public)?$/, '');
+    }
   }
   if (typeof window !== 'undefined') {
+    if (window.location.hostname === PROD_FRONTEND_HOST) {
+      return PROD_BACKEND_ORIGIN;
+    }
     if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
       return window.location.origin;
     }
@@ -35,6 +47,9 @@ function resolvePublicApiBase() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) {
     const origin = normalizeOrigin(import.meta.env.VITE_BACKEND_URL).replace(/\/api\/v1(\/public)?$/, '');
     return `${origin}/api/v1/public`;
+  }
+  if (typeof window !== 'undefined' && window.location.hostname === PROD_FRONTEND_HOST) {
+    return `${PROD_BACKEND_ORIGIN}/api/v1/public`;
   }
   return '/api/v1/public';
 }
@@ -88,6 +103,13 @@ async function fetchJson(endpoint, options = {}) {
     err.status = response.status;
     err.data = errorData;
     throw err;
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('text/html')) {
+    throw new Error(
+      `Public API returned HTML instead of JSON for ${endpoint}. Verify VITE_API_URL / VITE_BACKEND_URL points to ${PROD_BACKEND_ORIGIN}.`
+    );
   }
 
   const result = await response.json();

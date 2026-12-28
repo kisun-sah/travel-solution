@@ -1,7 +1,8 @@
 services:
   # Backend Express API (Node.js Web Service)
+  # Production URL: https://travel-solution-backend-nz0i.onrender.com
   - type: web
-    name: travel-solution-api
+    name: travel-solution-backend-nz0i
     runtime: node
     rootDir: server
     plan: free
@@ -18,13 +19,15 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: CLIENT_URL
-        sync: false
+        value: https://travel-solution-nz0i.onrender.com
       - key: ALLOWED_ORIGINS
         sync: false
       - key: COOKIE_NAME
-        value: travel_solution_session
+        value: master_cms_session
       - key: COOKIE_MAX_AGE_DAYS
-        value: 1
+        value: 7
+      - key: COOKIE_SAMESITE
+        value: none
       - key: UPLOAD_DIR
         value: uploads
       - key: MAX_FILE_SIZE_MB
@@ -35,8 +38,9 @@ services:
         value: gemini-flash-latest
 
   # Frontend Dual SPA (Public Website + /admin CMS Static Site)
+  # Production URL: https://travel-solution-nz0i.onrender.com
   - type: web
-    name: travel-solution-web
+    name: travel-solution-nz0i
     runtime: static
     rootDir: frontend
     buildCommand: npm ci && npm run build
@@ -52,7 +56,7 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      - key: VITE_BACKEND_URL
-        sync: false
       - key: VITE_API_URL
-        sync: false
+        value: https://travel-solution-backend-nz0i.onrender.com
+      - key: VITE_BACKEND_URL
+        value: https://travel-solution-backend-nz0i.onrender.com
